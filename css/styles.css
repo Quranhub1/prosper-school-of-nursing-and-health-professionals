@@ -21,3 +21,29 @@
 
 /* Accessibility and resilient sample-image fallbacks. */
 .skip-link{position:absolute;left:12px;top:-60px;z-index:100;background:#fff;color:var(--p);padding:10px 14px;border:2px solid var(--g);border-radius:6px;font-weight:800}.skip-link:focus{top:12px}.nav a[aria-current=page]{color:var(--p);box-shadow:inset 0 -3px var(--g)}.image-unavailable{background:linear-gradient(135deg,#f3e7e9,#d8b8bf)!important}.topbar a{text-decoration:underline;text-underline-offset:3px}.toggle:focus-visible,.nav a:focus-visible,.nav button:focus-visible,.btn:focus-visible{outline:3px solid var(--g);outline-offset:3px}
+
+/* Clear, branded contact icons and persistent quick-contact actions. */
+.topbar .container{align-items:center;flex-wrap:wrap}
+.contact-chip{display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none!important;font-weight:700}
+.contact-chip i{font-size:17px}
+.whatsapp-chip i,.footer-contact .fa-whatsapp{color:#25d366}
+.call-chip i,.footer-contact .fa-phone{color:#f0d47a}
+.top-separator{opacity:.55}
+.footer-contact{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.footer-contact>i{width:18px;font-size:17px}
+.contact-methods{display:grid;gap:12px}
+.contact-method{display:flex;align-items:center;gap:15px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.contact-method>i{width:34px;text-align:center;font-size:25px;color:var(--p)}
+.contact-method span{display:grid;gap:2px}
+.contact-method small{font-size:13px;color:var(--muted)}
+.whatsapp-method{border-color:#b8e7c7}
+.whatsapp-method>i{color:#25d366}
+.phone-method>i{color:#6b1423}
+.email-method>i{color:#b18b2d}
+.quick-contact{position:fixed;right:18px;bottom:20px;z-index:30;display:flex;flex-direction:column;gap:11px}
+.quick-contact a{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:25px;box-shadow:0 5px 18px #0003;transition:transform .2s,box-shadow .2s}
+.quick-contact a:hover{transform:translateY(-3px);box-shadow:0 8px 22px #0004}
+.quick-call{background:#6b1423}
+.quick-whatsapp{background:#25d366}
+@media(max-width:700px){.topbar .container{display:flex;align-items:flex-start;gap:8px 13px}.top-separator{display:none}.contact-chip{font-size:12px}.quick-contact{right:12px;bottom:14px}.quick-contact a{width:50px;height:50px}}
+@media(prefers-reduced-motion:reduce){.quick-contact a{transition:none}}
