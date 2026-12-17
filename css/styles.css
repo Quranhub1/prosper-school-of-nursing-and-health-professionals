@@ -18,3 +18,6 @@
 
 .hero{background-image:linear-gradient(115deg,#3b0d17ed,#6b1423d9 60%,#8d3948c9),url("https://open.enabel.be/files/pictures/project/UGA22010_1741247465.JPG");background-size:cover;background-position:center 38%}
 .pagehero{background-image:linear-gradient(110deg,#45101aeF,#7b2636d9),url("https://static.the.akdn/53832/1642542923-8-aku-kenya-48014267672_e1a35acacf_k.jpg");background-size:cover;background-position:center}
+
+/* Accessibility and resilient sample-image fallbacks. */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;background:#fff;color:var(--p);padding:10px 14px;border:2px solid var(--g);border-radius:6px;font-weight:800}.skip-link:focus{top:12px}.nav a[aria-current=page]{color:var(--p);box-shadow:inset 0 -3px var(--g)}.image-unavailable{background:linear-gradient(135deg,#f3e7e9,#d8b8bf)!important}.topbar a{text-decoration:underline;text-underline-offset:3px}.toggle:focus-visible,.nav a:focus-visible,.nav button:focus-visible,.btn:focus-visible{outline:3px solid var(--g);outline-offset:3px}
