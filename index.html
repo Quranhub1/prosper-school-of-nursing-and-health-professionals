@@ -116,6 +116,19 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 
+ <script>
+
+        // Redirect to welcome page if not already seen in this session
+
+        if (!sessionStorage.getItem('welcomeSeen')) {
+
+            window.location.href = 'welcome.php';
+
+        }
+
+    </script>
+
+
 
 
     <!-- Animate.css -->
