@@ -1,0 +1,191 @@
+/* ============================================================
+   Prosper School — Mobile Foundation
+   Base responsive overrides (mirrors css/mobile-foundation.css)
+   ============================================================ */
+
+@media (max-width: 992px) {
+  .top-contact {
+    display: none;
+  }
+
+  .mobile-toggle {
+    display: block !important;
+    cursor: pointer !important;
+    z-index: 9999 !important;
+    pointer-events: auto !important;
+  }
+
+  nav > menu {
+    display: none !important;
+    pointer-events: none !important;
+  }
+
+  nav > menu.show {
+    display: flex !important;
+    flex-direction: column !important;
+    position: absolute !important;
+    top: 100% !important;
+    left: 50% !important;
+    right: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 90vw !important;
+    max-width: 400px !important;
+    margin: 0 auto !important;
+    background: var(--white) !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2) !important;
+    border-radius: 12px !important;
+    pointer-events: auto !important;
+    z-index: 9998 !important;
+  }
+
+  nav menuitem > menu {
+    pointer-events: auto !important;
+    position: static !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    box-shadow: none !important;
+    display: none !important;
+    background: #f8f9fa;
+    margin-left: 20px;
+    border-radius: 8px;
+    padding: 10px 0;
+  }
+
+  nav menuitem.show > menu {
+    display: block !important;
+  }
+
+  nav > menu.show menuitem > a:not(.header-btn),
+  nav > menu.show menuitem > menu a {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 12px 20px !important;
+    width: 100%;
+    border-bottom: 1px solid var(--border);
+    display: block !important;
+  }
+
+  nav > menu.show menuitem:last-child a.header-btn {
+    margin: 20px auto !important;
+    display: block !important;
+    width: fit-content !important;
+  }
+
+  .header-btn {
+    margin: 15px auto !important;
+    display: block !important;
+    text-align: center !important;
+    width: fit-content !important;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .team-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .mvv-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .about-img-secondary {
+    display: none;
+  }
+
+  .about-content {
+    padding: 30px;
+  }
+
+  .section-header h2 {
+    font-size: 2rem;
+  }
+
+  .about-content h2 {
+    font-size: 1.8rem;
+  }
+
+  .intake-cta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .map-content {
+    grid-template-columns: 1fr;
+  }
+
+  .announcements-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header h1 {
+    font-size: 2rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-header h2 {
+    font-size: 1.8rem;
+  }
+
+  .hero {
+    height: clamp(300px, 50vh, 600px);
+  }
+
+  .hero-content {
+    height: auto;
+    width: 100%;
+    padding: clamp(15px, 5vw, 40px) clamp(15px, 6vw, 50px);
+    padding-bottom: 60px;
+  }
+}
+
+@media (max-width: 576px) {
+  .page-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .page-header p {
+    font-size: 1rem;
+  }
+
+  .section-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .hero-text h1 {
+    font-size: 1.5rem;
+  }
+
+  .hero-text h2,
+  .hero-text p {
+    font-size: 0.9rem;
+  }
+
+  .intake-cta-grid h2 {
+    font-size: 1.8rem;
+  }
+
+  .footer-bottom {
+    font-size: 0.8rem;
+  }
+}
