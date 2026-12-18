@@ -28,7 +28,7 @@ jobs:
       - name: Apply production D1 migrations
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: dc29158804c3f145933cb45202ab5655
           workingDirectory: cloudflare/worker
           command: d1 migrations apply prosper-shs-cms --remote
@@ -36,7 +36,7 @@ jobs:
       - name: Deploy production Worker
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: dc29158804c3f145933cb45202ab5655
           workingDirectory: cloudflare/worker
           command: deploy
