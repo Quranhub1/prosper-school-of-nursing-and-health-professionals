@@ -1,7 +1,7 @@
 (function(){
 const API="https://prosper-shs-api.kaigwaakram123.workers.dev";
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const imageSrc=image=>{if(!image)return "";if(/^https?:\/\//i.test(image))return image;if(image.startsWith("/api/media/"))return API+image;return new URL(image.replace(/^\/+/, ""),new URL("./",document.baseURI)).href;}
+const imageSrc=image=>{if(!image)return "";if(/^https?:\/\//i.test(image))return image;if(image.startsWith("/api/media/"))return API+image;return "https://raw.githubusercontent.com/Quranhub1/psnms/main/"+image.replace(/^\/+/, "");}
 async function init(){
  try{
   const response=await fetch(API+"/api/public/content",{headers:{"Accept":"application/json"}});
