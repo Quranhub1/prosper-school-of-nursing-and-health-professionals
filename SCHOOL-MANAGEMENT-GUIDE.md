@@ -13,15 +13,13 @@ The new migration is `0004_school_management.sql`. It adds school records, stude
 3. Use the existing administrator username and password. The management page uses the same Worker authentication service.
 4. Create student and staff profiles before creating their portal accounts.
 
-## Student and staff setup
+## Student and staff records
 
 For each student, create a **Students** record. Use a unique student reference in the Reference / ID field (for example, the school's own registration number). Add programme, intake, year, semester and contact details in the structured fields.
 
 For each staff member, create a **Staff** record with the school's staff ID. Public profile fields are optional. Set **Show email publicly** or **Show phone publicly** to `yes` only when the staff member has approved publication.
 
-After saving the profile, open **Portal accounts** and create a username, choose Student or Staff, enter the same reference number and set an initial password of at least 12 characters. Give the credentials to the account holder through an appropriate private channel.
-
-The sign-in section is available on `student-portal.html`. Student and staff accounts can view their own profile and records assigned to their reference. They can change their password. They cannot view other students' records.
+Student and staff profiles remain available for internal administration. The public Student Portal and all portal sign-in/API routes are disabled. Portal accounts cannot be created or used.
 
 ## Academic and operational records
 
@@ -44,7 +42,7 @@ The E-Library remains a deliberately small landing page. It does not host copied
 
 ## Audit, analytics and backups
 
-The Audit trail records administrative changes to school records, portal accounts, admissions decisions and enquiries.
+The Audit trail records administrative changes to school records, admissions decisions and enquiries.
 
 Website analytics count page views by page and day. They do not store visitor IP addresses, names or tracking cookies. Counts are approximate and rate-limited.
 
@@ -52,7 +50,12 @@ A scheduled Worker task creates a JSON data snapshot daily at 02:00 UTC in the e
 
 ## Important operational limits
 
-- Fee records are administrative records; this release does not process mobile-money or card payments.
+- Fee records are for internal administrative tracking only. No online payment, mobile-money checkout, card gateway or payment collection is provided.
 - Notifications are published in the website and portal; automatic SMS, email and WhatsApp delivery is not configured.
-- The portal uses role separation between student and staff accounts, but all existing administrator accounts retain administrator-level access.
+- Student portal access is disabled. Administrator access remains available.
 - The school must verify programme structures, fee schedules, grading rules, placement partners, staff publication permissions and retention policies before entering live records.
+
+
+## Removed public services
+
+Online learning has been removed from the public navigation and homepage. The old `e-learning.html` URL redirects to the homepage. The student portal page and API endpoints are deactivated; existing student/staff academic records remain in the administrator's internal school records. Online payments are not offered. The E-Library remains a simple information page.
