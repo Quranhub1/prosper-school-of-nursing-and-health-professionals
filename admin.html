@@ -136,7 +136,7 @@ $("logout").onclick=async function(){try{await call("/api/auth/logout",{method:"
 document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListener("click",function(){
   document.querySelectorAll("[data-panel]").forEach(item=>item.classList.toggle("active",item===button));
   document.querySelectorAll(".panel").forEach(panel=>panel.classList.toggle("active",panel.id==="panel-"+button.dataset.panel));
-  $("page-title").textContent=button.textContent.trim();
+  $("page-title").textContent=button.dataset.panelLabel||button.textContent.trim();
   if(button.dataset.panel==="admissions")loadAdmissions();
   if(button.dataset.panel==="enquiries")loadEnquiries();
   if(button.dataset.panel==="location")loadContent();
@@ -153,6 +153,7 @@ document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListene
     if(!panel)return;
     const group=document.createElement("div");
     group.className="nav-group";
+    button.dataset.panelLabel=button.textContent.trim();
     const submenu=document.createElement("div");
     submenu.className="nav-submenu";
     submenu.setAttribute("aria-label",button.textContent.trim()+" sections");
