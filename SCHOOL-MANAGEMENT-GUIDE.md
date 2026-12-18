@@ -48,7 +48,7 @@ The Audit trail records administrative changes to school records, portal account
 
 Website analytics count page views by page and day. They do not store visitor IP addresses, names or tracking cookies. Counts are approximate and rate-limited.
 
-A scheduled Worker task creates a JSON data snapshot daily at 02:00 UTC in the existing private R2 bucket. Backups are retained for 30 days and can be downloaded from **Backups** in the management dashboard. Snapshots include school records, admissions, enquiries, their status histories and page-view counts. They do not include uploaded media objects or password hashes. Keep a separate copy of downloaded backups.
+A scheduled Worker task creates a JSON data snapshot daily at 02:00 UTC in the existing private R2 bucket. Administrators can also create a snapshot immediately from the Backups panel. Backups are retained for 30 days and can be downloaded from **Backups** in the management dashboard. Snapshots include school records, admissions, enquiries, their status histories and page-view counts. They do not include uploaded media objects or password hashes. Keep a separate copy of downloaded backups.
 
 ## Important operational limits
 
