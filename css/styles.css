@@ -104,3 +104,13 @@
 @media(max-width:800px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card{min-height:165px}}
 @media(max-width:420px){.stats-grid{gap:10px}.stat-card{padding:18px 10px;min-height:150px}.stat-label{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.stat-card{transition:none}}
+
+
+/* CMS-managed grouped carousel sections */
+.cms-carousel-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.cms-carousel-controls{display:flex;gap:8px;flex:none}
+.cms-carousel-controls button{width:42px;height:42px;border:1px solid #d8c6ca;border-radius:50%;background:#fff;color:#6b1423;font-size:25px;line-height:1;cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease}
+.cms-carousel-controls button:hover{background:#6b1423;color:#fff;transform:translateY(-2px)}
+.cms-carousel-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,calc(33.333% - 14px));gap:18px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 14px;scrollbar-width:thin}
+.cms-carousel-track>.card{min-width:0;scroll-snap-align:start}
+@media(max-width:760px){.cms-carousel-heading{align-items:center}.cms-carousel-track{grid-auto-columns:minmax(78%,1fr)}.cms-carousel-controls button{width:36px;height:36px}}
