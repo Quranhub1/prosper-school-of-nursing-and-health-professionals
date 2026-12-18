@@ -87,12 +87,12 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 <section class="panel" id="panel-location">
 <div class="box"><h2>Set the school's exact Google Maps pin</h2>
 <p class="muted">Search for the school in Google Maps, place or select the exact pin, then copy its coordinates or share link below. The map remains private until an administrator checks the pin and explicitly verifies it.</p>
-<div class="actions"><a class="btn secondary" id="school-open-maps" href="https://www.google.com/maps" target="_blank" rel="noopener">Open Google Maps ↗</a></div>
+<div class="actions"><a class="btn secondary" id="school-open-maps" href="https://www.google.com/maps/search/?api=1&amp;query=0.7661372518389358%2C32.659509640774644" target="_blank" rel="noopener">Open exact school pin in Google Maps ↗</a></div>
 <form id="school-location-form" class="grid">
-<div class="field full"><label for="school-location-address">Official school name and physical address</label><input id="school-location-address" maxlength="150" placeholder="School name, district, town and address" required></div>
-<div class="field full"><label for="school-location-url">Google Maps pin/share link</label><input id="school-location-url" type="url" placeholder="Paste the Google Maps pin or share URL"><small class="muted">A link containing coordinates can fill the latitude and longitude automatically. Short links may not expose coordinates; in that case, enter them manually.</small></div>
-<div class="field"><label for="school-location-lat">Latitude</label><input id="school-location-lat" type="number" step="any" min="-90" max="90" placeholder="e.g. 0.123456" required></div>
-<div class="field"><label for="school-location-lng">Longitude</label><input id="school-location-lng" type="number" step="any" min="-180" max="180" placeholder="e.g. 32.123456" required></div>
+<div class="field full"><label for="school-location-address">Official school name and physical address</label><input id="school-location-address" maxlength="150" value="St. Prosper College of Health Sciences, Masunkwe, Bububi, Zirobwe, Luwero District, Uganda" placeholder="School name, district, town and address" required></div>
+<div class="field full"><label for="school-location-url">Google Maps pin/share link</label><input id="school-location-url" type="url" value="https://www.google.com/maps/search/?api=1&amp;query=0.7661372518389358%2C32.659509640774644" placeholder="Paste the Google Maps pin or share URL"><small class="muted">A link containing coordinates can fill the latitude and longitude automatically. Short links may not expose coordinates; in that case, enter them manually.</small></div>
+<div class="field"><label for="school-location-lat">Latitude</label><input id="school-location-lat" type="number" step="any" min="-90" max="90" value="0.7661372518389358" placeholder="e.g. 0.123456" required></div>
+<div class="field"><label for="school-location-lng">Longitude</label><input id="school-location-lng" type="number" step="any" min="-180" max="180" value="32.659509640774644" placeholder="e.g. 32.123456" required></div>
 <div class="field full"><label for="school-location-description">Landmarks / visitor directions (optional)</label><textarea id="school-location-description" maxlength="1000" placeholder="Nearby landmark, directions or visitor information"></textarea></div>
 <div class="field full"><div id="school-map-preview" class="school-map-preview"><div class="empty">Enter coordinates to preview the exact pin.</div></div></div>
 <div class="field full"><div class="actions"><button class="btn" type="submit">Save location for verification</button><button class="btn secondary" type="button" id="school-preview-pin">Preview pin</button></div><small class="muted">Saving does not publish the location. Use the verification action below after checking the pin.</small></div>
@@ -392,7 +392,7 @@ $("school-location-lat").addEventListener("change",previewSchoolPin);$("school-l
 $("school-preview-pin").onclick=previewSchoolPin;
 function renderSchoolLocation(items){
  const root=$("school-location-current"),item=items[0];
- if(!item){root.innerHTML='<div class="empty">No school location has been configured yet.</div>';return;}
+ if(!item){root.innerHTML='<div class="empty">Exact school coordinates are preloaded below. Save the location for verification, then verify and publish after checking the pin.</div>';previewSchoolPin();return;}
  const pin=getSchoolPinFromUrl(item.url||"");
  $("school-location-address").value=item.title||"";$("school-location-description").value=item.body||"";$("school-location-url").value=item.url||"";
  if(pin){$("school-location-lat").value=pin.lat;$("school-location-lng").value=pin.lng;previewSchoolPin();}
