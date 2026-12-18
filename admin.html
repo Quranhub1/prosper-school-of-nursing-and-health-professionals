@@ -197,7 +197,7 @@ $("site-image-form").onsubmit=async function(event){
 };
 function getSchoolPinFromUrl(value){
  try{const u=new URL(value);if(u.protocol!=="https:"||!(u.hostname==="google.com"||u.hostname.endsWith(".google.com")||u.hostname==="goo.gl"||u.hostname==="maps.app"||u.hostname.endsWith(".app.goo.gl")))return null;
- const text=value,patterns=[/@(-?\\d+(?:\\.\\d+)?),\\s*(-?\\d+(?:\\.\\d+)?)/,/!3d(-?\\d+(?:\\.\\d+)?)!4d(-?\\d+(?:\\.\\d+)?)/,/[-?&](?:q|query|ll)=(-?\\d+(?:\\.\\d+)?)(?:%2C|,)(-?\\d+(?:\\.\\d+)?)/i];
+ const text=value,patterns=[/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,/[-?&](?:q|query|ll)=(-?\d+(?:\.\d+)?)(?:%2C|,)(-?\d+(?:\.\d+)?)/i];
  for(const re of patterns){const m=text.match(re);if(m)return {lat:Number(m[1]),lng:Number(m[2])};}
  }catch(e){}return null;
 }
