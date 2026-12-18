@@ -306,6 +306,10 @@ export default {
           let details = current.payload_json || "{}";
           if (body.details !== undefined) { if (!body.details || typeof body.details !== "object" || Array.isArray(body.details)) return fail("Details must be a JSON object.", 400, headers); details = JSON.stringify(body.details); }
           if (!title || details.length > 12000) return fail("Enter a title and keep details below 12 KB.", 400, headers);
+          if (["students","staff"].includes(current.record_type) && reference !== current.reference) {
+            const duplicate = await env.DB.prepare("SELECT id FROM school_records WHERE record_type=? AND reference=? AND id<>?").bind(current.record_type, reference, current.id).first();
+            if (duplicate) return fail("That student or staff reference is already in use.", 409, headers);
+          }
           await env.DB.prepare("UPDATE school_records SET title=?,reference=?,owner_id=?,status=?,payload_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(title, reference, ownerId, status, details, current.id).run();
           await writeAudit(env, user.username, "update", current.record_type, current.id, title);
           return json({ ok: true }, 200, headers);
@@ -313,6 +317,11 @@ export default {
         if (schoolRecordMatch && request.method === "DELETE") {
           const current = await env.DB.prepare("SELECT record_type,title FROM school_records WHERE id=?").bind(schoolRecordMatch[1]).first();
           if (!current) return fail("Record not found.", 404, headers);
+          if (["students","staff"].includes(current.record_type)) {
+            const role = current.record_type === "students" ? "student" : "staff";
+            const account = await env.DB.prepare("SELECT id FROM portal_users WHERE role=? AND linked_reference=?").bind(role, current.reference || "").first();
+            if (account) return fail("Delete the linked portal account before deleting this profile.", 409, headers);
+          }
           await env.DB.prepare("DELETE FROM school_records WHERE id=?").bind(schoolRecordMatch[1]).run();
           await writeAudit(env, user.username, "delete", current.record_type, schoolRecordMatch[1], current.title);
           return json({ ok: true }, 200, headers);
@@ -330,6 +339,8 @@ export default {
           if (!linkedRecord) return fail("Create the linked student or staff record before creating this account.", 404, headers);
           const existingAccount = await env.DB.prepare("SELECT id FROM portal_users WHERE username=?").bind(username).first();
           if (existingAccount) return fail("That portal username is already in use.", 409, headers);
+          const linkedAccount = await env.DB.prepare("SELECT id FROM portal_users WHERE role=? AND linked_reference=?").bind(role, linked).first();
+          if (linkedAccount) return fail("A portal account already exists for this reference.", 409, headers);
           const salt = b64(crypto.getRandomValues(new Uint8Array(16))), hash = await passwordHash(password, salt), id = crypto.randomUUID();
           await env.DB.prepare("INSERT INTO portal_users(id,username,role,linked_reference,password_salt,password_hash) VALUES(?,?,?,?,?,?)").bind(id, username, role, linked, salt, hash).run();
           await writeAudit(env, user.username, "create", "portal_user", id, username + " (" + role + ")");
