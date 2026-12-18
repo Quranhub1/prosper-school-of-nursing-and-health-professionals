@@ -1,4 +1,4 @@
-name: Deploy Prosper SHS API
+name: Deploy St. Prosper College of Health Sciences API
 
 on:
   push:

@@ -37,7 +37,7 @@ async function init(){
    const uniqueGallery=[...new Map(galleryItems.map(x=>[x.id||x.group_key+"-"+x.title,x])).values()];
    if(uniqueGallery.length){
     galleryRoot.classList.add("cms-gallery-grid");
-    galleryRoot.innerHTML=uniqueGallery.map(x=>'<article class="gallery-card"><div class="gallery-card-image"><img loading="lazy" decoding="async" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="gallery-card-copy"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body||"Prosper SHS campus and learning.")+'</p></div></article>').join("");
+    galleryRoot.innerHTML=uniqueGallery.map(x=>'<article class="gallery-card"><div class="gallery-card-image"><img loading="lazy" decoding="async" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="gallery-card-copy"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body||"St. Prosper College of Health Sciences campus and learning.")+'</p></div></article>').join("");
    }else{
     galleryRoot.innerHTML='<div class="gallery-empty"><h3>Gallery images are being prepared</h3><p>Please check back shortly.</p></div>';
    }
@@ -52,7 +52,7 @@ async function init(){
    const coords=(directions.match(/[?&]query=(-?\d+(?:\.\d+)?)(?:%2C|,)(-?\d+(?:\.\d+)?)/i)||[]);
    const pin=coords.length?coords[1]+","+coords[2]:address,embed="https://www.google.com/maps?q="+encodeURIComponent(pin)+"&output=embed";
    const section=document.createElement("section");section.className="section cms-school-location";section.id="school-location";
-   section.innerHTML='<div class="container"><div class="heading"><span class="eyebrow">Find us</span><h2>Our Location</h2><p>'+esc(address)+'</p>'+(schoolLocation.body?'<p>'+esc(schoolLocation.body)+'</p>':'')+'</div><div class="cms-school-map"><iframe title="Google Map showing Prosper SHS location" src="'+embed+'" loading="lazy" decoding="async" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><div class="actions" style="justify-content:center;margin-top:18px"><a class="btn primary" href="'+esc(directions)+'" target="_blank" rel="noopener noreferrer">Get directions on Google Maps ↗</a></div></div>';
+   section.innerHTML='<div class="container"><div class="heading"><span class="eyebrow">Find us</span><h2>Our Location</h2><p>'+esc(address)+'</p>'+(schoolLocation.body?'<p>'+esc(schoolLocation.body)+'</p>':'')+'</div><div class="cms-school-map"><iframe title="Google Map showing St. Prosper College of Health Sciences location" src="'+embed+'" loading="lazy" decoding="async" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><div class="actions" style="justify-content:center;margin-top:18px"><a class="btn primary" href="'+esc(directions)+'" target="_blank" rel="noopener noreferrer">Get directions on Google Maps ↗</a></div></div>';
    const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);else document.getElementById("app")?.appendChild(section);
   }
   const admissionsNotice=items.filter(x=>x.type==="news"&&x.group_key==="admissions-2027").slice(-1)[0];
@@ -83,7 +83,7 @@ async function init(){
    if(!groupSlides.length)return;
    const section=document.createElement("section");section.className="section soft cms-carousel";section.dataset.cmsCarousel=group;
    const heading=group.replace(/-/g," ").replace(/\b\w/g,m=>m.toUpperCase());
-   section.innerHTML='<div class="container"><div class="heading cms-carousel-heading"><div><span class="eyebrow">Prosper SHS highlights</span><h2>'+esc(heading)+'</h2></div><div class="cms-carousel-controls"><button type="button" class="cms-carousel-prev" aria-label="Previous '+esc(heading)+' slide">‹</button><button type="button" class="cms-carousel-next" aria-label="Next '+esc(heading)+' slide">›</button></div></div><div class="cms-carousel-track">'+groupSlides.map(x=>'<article class="card"><div class="card-top"><img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="card-body"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p></div></article>').join("")+'</div></div>';
+   section.innerHTML='<div class="container"><div class="heading cms-carousel-heading"><div><span class="eyebrow">St. Prosper College of Health Sciences highlights</span><h2>'+esc(heading)+'</h2></div><div class="cms-carousel-controls"><button type="button" class="cms-carousel-prev" aria-label="Previous '+esc(heading)+' slide">‹</button><button type="button" class="cms-carousel-next" aria-label="Next '+esc(heading)+' slide">›</button></div></div><div class="cms-carousel-track">'+groupSlides.map(x=>'<article class="card"><div class="card-top"><img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="card-body"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p></div></article>').join("")+'</div></div>';
    const track=section.querySelector(".cms-carousel-track");
    section.querySelector(".cms-carousel-prev").addEventListener("click",()=>track.scrollBy({left:-Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
    section.querySelector(".cms-carousel-next").addEventListener("click",()=>track.scrollBy({left:Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
@@ -92,12 +92,12 @@ async function init(){
   const partners=items.filter(x=>x.type==="partners"), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery"&&x.group_key!=="site-images"&&x.group_key!=="admissions-2027"&&x.group_key!=="school-location");
   if(partners.length||news.length){
    const section=document.createElement("section");section.className="section soft";section.id="live-school-updates";
-   section.innerHTML='<div class="container">'+(partners.length?'<div class="heading"><span class="eyebrow">Our network</span><h2>Partner Institutions</h2><p>Institutions and organisations connected with Prosper SHS.</p></div><div class="cards" id="cms-partners"></div>':'')+(news.length?'<div class="heading" style="margin-top:48px"><span class="eyebrow">Stay informed</span><h2>Latest News & Updates</h2></div><div class="cards" id="cms-news"></div>':'')+'</div>';
+   section.innerHTML='<div class="container">'+(partners.length?'<div class="heading"><span class="eyebrow">Our network</span><h2>Partner Institutions</h2><p>Institutions and organisations connected with St. Prosper College of Health Sciences.</p></div><div class="cards" id="cms-partners"></div>':'')+(news.length?'<div class="heading" style="margin-top:48px"><span class="eyebrow">Stay informed</span><h2>Latest News & Updates</h2></div><div class="cards" id="cms-news"></div>':'')+'</div>';
    const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);else document.getElementById("app")?.appendChild(section);
    const p=section.querySelector("#cms-partners");if(p)p.innerHTML=partners.map(x=>'<article class="card"><div class="card-body"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Institution website ↗</a>':'')+'</div></article>').join("");
    const n=section.querySelector("#cms-news");if(n)n.innerHTML=news.map(x=>'<article class="card"><div class="card-body"><span class="eyebrow">'+esc((x.body||"").split(" — ")[0])+'</span><h3>'+esc(x.title)+'</h3><p>'+esc((x.body||"").split(" — ").slice(1).join(" — "))+'</p>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Read more ↗</a>':'')+'</div></article>').join("");
   }
- }catch(e){console.warn("Prosper SHS live content unavailable; static content remains visible.",e)}
+ }catch(e){console.warn("St. Prosper College of Health Sciences live content unavailable; static content remains visible.",e)}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
