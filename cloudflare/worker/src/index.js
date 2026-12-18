@@ -9,7 +9,7 @@ const cors = (request, env) => {
   return headers;
 };
 function json(data, status, headers = {}) { return new Response(JSON.stringify(data), { status: status || 200, headers: { "Content-Type": "application/json; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", ...headers } }); }
-function fail(message, status = 400) { return json({ error: message }, status); }
+function fail(message, status = 400, headers = {}) { return json({ error: message }, status, headers); }
 function b64(bytes) { let s = ""; for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
 function unb64(s) { const raw = atob(s.replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(raw,c=>c.charCodeAt(0)); }
 async function digest(text) { return b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))); }
