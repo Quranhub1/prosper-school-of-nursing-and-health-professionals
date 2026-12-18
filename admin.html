@@ -100,6 +100,7 @@ document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListene
   document.querySelectorAll(".panel").forEach(panel=>panel.classList.toggle("active",panel.id==="panel-"+button.dataset.panel));
   $("page-title").textContent=button.textContent.trim();
   if(button.dataset.panel==="admissions")loadAdmissions();
+  if(button.dataset.panel==="enquiries")loadEnquiries();
 }));
 async function upload(file){
   if(!file)throw new Error("Choose an image.");
