@@ -204,6 +204,7 @@ export default {
           await env.DB.prepare(
             "UPDATE content SET title=?,body=?,url=?,media_key=?,group_key=?,sort_order=?,published=?,updated_at=CURRENT_TIMESTAMP WHERE id=?"
           ).bind(title, bodyText, link, mediaKey, groupKey, sortOrder, published, contentMatch[1]).run();
+          if (existing.media_key && mediaKey !== existing.media_key) await env.MEDIA.delete(existing.media_key);
           return json({ ok: true }, 200, headers);
         }
         if (contentMatch && request.method === "DELETE") {
