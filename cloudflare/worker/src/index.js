@@ -20,7 +20,7 @@ function cleanText(v,max=500) { return String(v||"").trim().slice(0,max); }
 async function publicContent(env) { const rows=await env.DB.prepare("SELECT id,type,title,body,url,media_key,sort_order FROM content WHERE published=1 ORDER BY type,sort_order,created_at").all(); return rows.results.map(r=>({...r,image:r.media_key?"/api/media/"+encodeURIComponent(r.media_key):"",media_key:undefined})); }
 export default { async fetch(request, env) {
   const headers=cors(request,env); if(request.method==="OPTIONS") return new Response(null,{status:204,headers});
-  try {\n  try {
+  try {
   const url=new URL(request.url), path=url.pathname;
   if(path==="/api/health" && request.method==="GET") return json({ok:true,service:"prosper-shs-api",imageLimitBytes:MAX_IMAGE_BYTES},200,headers);
   if(path==="/api/public/content" && request.method==="GET") { try { const data=await publicContent(env); return json({content:data},{headers:{"Cache-Control":"public, max-age=60, s-maxage=300",...headers}}); } catch(e) { return fail("Content service is not ready.",503,headers); } }
