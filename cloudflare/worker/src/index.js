@@ -315,12 +315,21 @@ export default {
           const expectedType = role === "student" ? "students" : "staff";
           const linkedRecord = await env.DB.prepare("SELECT id FROM school_records WHERE record_type=? AND reference=? LIMIT 1").bind(expectedType, linked).first();
           if (!linkedRecord) return fail("Create the linked student or staff record before creating this account.", 404, headers);
+          const existingAccount = await env.DB.prepare("SELECT id FROM portal_users WHERE username=?").bind(username).first();
+          if (existingAccount) return fail("That portal username is already in use.", 409, headers);
           const salt = b64(crypto.getRandomValues(new Uint8Array(16))), hash = await passwordHash(password, salt), id = crypto.randomUUID();
           await env.DB.prepare("INSERT INTO portal_users(id,username,role,linked_reference,password_salt,password_hash) VALUES(?,?,?,?,?,?)").bind(id, username, role, linked, salt, hash).run();
           await writeAudit(env, user.username, "create", "portal_user", id, username + " (" + role + ")");
           return json({ ok: true, id }, 201, headers);
         }
         const portalUserMatch = path.match(/^\/api\/admin\/portal-users\/([a-zA-Z0-9-]+)$/);
+        if (portalUserMatch && request.method === "DELETE") {
+          const row = await env.DB.prepare("SELECT id,username FROM portal_users WHERE id=?").bind(portalUserMatch[1]).first();
+          if (!row) return fail("Portal account not found.", 404, headers);
+          await env.DB.prepare("DELETE FROM portal_users WHERE id=?").bind(row.id).run();
+          await writeAudit(env, user.username, "delete", "portal_user", row.id, row.username);
+          return json({ ok: true }, 200, headers);
+        }
         if (portalUserMatch && request.method === "PATCH") {
           const body = await request.json().catch(() => null);
           const row = await env.DB.prepare("SELECT id,username,active FROM portal_users WHERE id=?").bind(portalUserMatch[1]).first();
@@ -428,6 +437,7 @@ export default {
           await env.DB.prepare(
             "INSERT INTO admission_status_history(id,application_id,from_status,to_status,admin_note,changed_by) VALUES(?,?,?,?,?,?)"
           ).bind(crypto.randomUUID(), admissionMatch[1], current.status, body.status, note, user.username).run();
+          await writeAudit(env, user.username, "status-change", "admission", admissionMatch[1], current.status + " -> " + body.status);
           return json({ ok: true }, 200, headers);
         }
 
@@ -452,6 +462,7 @@ export default {
             const note = cleanText(body.admin_note, 2000);
             await env.DB.prepare("UPDATE enquiries SET status=?,admin_note=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(body.status, note, enquiryId).run();
             await env.DB.prepare("INSERT INTO enquiry_status_history(id,enquiry_id,from_status,to_status,admin_note,changed_by) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(), enquiryId, current.status, body.status, note, user.username).run();
+            await writeAudit(env, user.username, "status-change", "enquiry", enquiryId, current.status + " -> " + body.status);
             return json({ ok: true }, 200, headers);
           }
         }
