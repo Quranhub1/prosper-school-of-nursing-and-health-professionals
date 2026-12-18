@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#6b1423">
-<title>Prosper SHS | Administration Portal</title>
+<title>St. Prosper College | Administration Portal</title>
 <style>
 :root{--wine:#6b1423;--dark:#45101a;--gold:#c9a227;--ink:#202633;--muted:#667085;--line:#e6e8ec;--bg:#f5f6f8;--green:#17633b;--red:#b42318}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Arial,sans-serif}
@@ -26,7 +26,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 </head>
 <body>
 <div id="auth-view" class="box auth">
-<h1>Prosper SHS Administration</h1><p class="muted">Sign in to manage website content and admissions applications.</p>
+<h1>St. Prosper College Administration</h1><p class="muted">Sign in to manage website content and admissions applications.</p>
 <div class="field"><label for="username">Username</label><input id="username" autocomplete="username"></div>
 <div class="field" style="margin-top:10px"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"></div>
 <div class="actions"><button class="btn" id="login">Sign in</button></div><p id="auth-message" class="muted" role="status"></p>
@@ -38,7 +38,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 </div>
 
 <div id="app" class="shell hidden">
-<aside class="side"><div class="brand"><img src="images/logo.svg" alt=""><div><b>PROSPER SHS</b><small>ADMINISTRATION PORTAL</small></div></div>
+<aside class="side"><div class="brand"><img src="images/logo.svg" alt=""><div><b>ST. PROSPER COLLEGE</b><small>ADMINISTRATION PORTAL</small></div></div>
 <nav class="nav">
 <button class="active" data-panel="carousel-home">Homepage carousel</button>
 <button data-panel="carousel-admissions">Admissions carousel</button>
@@ -58,7 +58,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 <header class="top"><b>Website and admissions management</b><div class="actions"><span class="status" id="connection">Connected</span><a class="btn secondary" href="management.html">School management</a><button class="btn secondary" id="logout">Sign out</button></div></header>
 <div class="content">
 <div class="intro"><h1 id="page-title">Homepage carousel</h1><div class="muted">Manage published content and applicant processing from this portal.</div></div>
-<div class="notice"><b>Media uploads:</b> JPEG, PNG and WebP up to 15 MB. Original files up to 4 MB are uploaded unchanged to preserve their full resolution and quality. Larger images are converted to high-quality WebP and resized only when needed to meet the 4 MB storage limit. Only upload images approved for publication by Prosper SHS.</div>
+<div class="notice"><b>Media uploads:</b> JPEG, PNG and WebP up to 15 MB. Original files up to 4 MB are uploaded unchanged to preserve their full resolution and quality. Larger images are converted to high-quality WebP and resized only when needed to meet the 4 MB storage limit. Only upload images approved for publication by St. Prosper College.</div>
 
 <section class="panel active" id="panel-carousel-home" data-carousel-panel="home"><div class="box"><h2>Homepage hero carousel</h2><p class="muted">Add, edit, reorder, publish or remove homepage hero slides.</p><form class="grid" data-carousel-form="home"><div class="field full"><label>Slide image</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Heading</label><input name="title" maxlength="150" required></div><div class="field"><label>Eyebrow / small heading</label><input name="kicker" maxlength="150"></div><div class="field full"><label>Description</label><textarea name="copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Add homepage slide</button></div></form></div><div class="box"><h2>Homepage slides</h2><div class="items" id="carousel-list-home"></div></div></section>
 
@@ -79,7 +79,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 <section class="panel" id="panel-partners"><div class="box"><h2>Add partner institution</h2><form id="partner-form" class="grid"><div class="field"><label>Institution name</label><input id="partner-name" maxlength="150" required></div><div class="field"><label>Website (optional)</label><input id="partner-url" type="url" placeholder="https://"></div><div class="field full"><label>Description</label><textarea id="partner-copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Publish partner</button></div></form></div><div class="box"><h2>Published partners</h2><div class="items" id="partners-list"></div></div></section>
 
 <section class="panel" id="panel-analytics">
-<div class="box"><h2>Website analytics</h2><p class="muted">First-party, aggregated page-view counts collected by the Prosper SHS Cloudflare Worker. The dashboard reports page views, not identified people.</p><div class="actions"><button class="btn" type="button" id="refresh-analytics">Refresh analytics</button><span class="muted" id="analytics-updated" role="status"></span></div><div class="grid" id="analytics-summary" style="margin-top:16px"><div class="empty">Open this section to load analytics.</div></div></div>
+<div class="box"><h2>Website analytics</h2><p class="muted">First-party, aggregated page-view counts collected by the St. Prosper College Cloudflare Worker. The dashboard reports page views, not identified people.</p><div class="actions"><button class="btn" type="button" id="refresh-analytics">Refresh analytics</button><span class="muted" id="analytics-updated" role="status"></span></div><div class="grid" id="analytics-summary" style="margin-top:16px"><div class="empty">Open this section to load analytics.</div></div></div>
 <div class="box"><h2>Most visited pages · last 30 days</h2><div class="items" id="analytics-top-pages"><div class="empty">Analytics have not been loaded.</div></div></div>
 <div class="box"><h2>Daily page views · last 30 days</h2><div class="items" id="analytics-daily"><div class="empty">Analytics have not been loaded.</div></div></div>
 <div class="box"><h2>Google Search Console</h2><p class="muted">Search Console is prepared for this website, but Google ownership verification must be completed by an administrator who can access the school's Google account.</p><p><b>Website property:</b> <code>https://quranhub1.github.io/psnms/</code></p><p><b>Sitemap:</b> <a href="https://quranhub1.github.io/psnms/sitemap.xml" target="_blank" rel="noopener">https://quranhub1.github.io/psnms/sitemap.xml</a></p><div class="actions"><a class="btn secondary" href="https://search.google.com/search-console/welcome" target="_blank" rel="noopener">Open Google Search Console ↗</a><a class="btn secondary" href="https://quranhub1.github.io/psnms/robots.txt" target="_blank" rel="noopener">View robots.txt</a></div><ol><li>Add the website above as a <b>URL-prefix property</b>.</li><li>Choose <b>HTML tag</b> verification and copy the meta tag Google provides.</li><li>Insert that exact meta tag inside the <code>&lt;head&gt;</code> of <code>index.html</code>, commit the change, and wait for GitHub Pages to publish.</li><li>Return to Search Console and select <b>Verify</b>.</li><li>Open <b>Sitemaps</b>, submit <code>sitemap.xml</code>, then use URL Inspection to request indexing for the homepage and important pages.</li></ol><p class="muted">Do not use a made-up verification value. The Google-generated token is required before ownership can be verified.</p></div>
@@ -105,7 +105,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 <div class="field full"><label>Notice headline</label><input id="admissions-notice-title" maxlength="150" value="2027 Admissions — Call for Applications" required></div>
 <div class="field"><label>Publication date</label><input id="admissions-notice-date" type="date" required></div>
 <div class="field"><label>Application link</label><input id="admissions-notice-url" type="url" value="https://quranhub1.github.io/psnms/apply.html" required></div>
-<div class="field full"><label>Official notice</label><textarea id="admissions-notice-copy" maxlength="1000" required>Prosper School of Nursing and Health Professionals invites applications from prospective students seeking admission for the 2027 academic year. Applicants should review the programmes listed on the official Programmes page and submit their application through the online application form. All applications are subject to review and verification by the Admissions Office. Applicants should provide accurate personal and academic information and make supporting documents available when requested. For programme-specific entry requirements, study arrangements, application deadlines and available places, contact the Admissions Office using the official contacts published on this website.</textarea></div>
+<div class="field full"><label>Official notice</label><textarea id="admissions-notice-copy" maxlength="1000" required>St. Prosper College of Health Sciences invites applications from prospective students seeking admission for the 2027 academic year. Applicants should review the programmes listed on the official Programmes page and submit their application through the online application form. All applications are subject to review and verification by the Admissions Office. Applicants should provide accurate personal and academic information and make supporting documents available when requested. For programme-specific entry requirements, study arrangements, application deadlines and available places, contact the Admissions Office using the official contacts published on this website.</textarea></div>
 <div class="field full"><button class="btn">Publish 2027 admissions notice</button></div>
 </form></div>
 <div class="box"><h2>Manage 2027 admissions notices</h2><p class="muted">Edit the wording, update the application link, hide a notice or remove it.</p><div class="items" id="admissions-notice-list"></div></div>

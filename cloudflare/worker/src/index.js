@@ -94,7 +94,7 @@ export default {
     try {
       const url = new URL(request.url);
       const path = url.pathname;
-      if (path.startsWith("/api/portal/")) return fail("The Prosper SHS student portal has been deactivated.", 410, headers);
+      if (path.startsWith("/api/portal/")) return fail("The St. Prosper College student portal has been deactivated.", 410, headers);
 
       if (path === "/api/health" && request.method === "GET") {
         return json({ ok: true, service: "prosper-shs-api", imageLimitBytes: MAX_IMAGE_BYTES }, 200, headers);
@@ -201,7 +201,7 @@ export default {
           env.DB.prepare("INSERT INTO admissions(id,full_name,email,phone,program,message,status) VALUES(?,?,?,?,?,?,?)").bind(id, name, email, phone, program, message, "pending"),
           env.DB.prepare("INSERT INTO admission_status_history(id,application_id,from_status,to_status,admin_note,changed_by) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(), id, "", "pending", "Application received", "system")
         ]);
-        return json({ ok: true, reference, message: "Application received and delivered to the Prosper SHS admissions queue." }, 201, headers);
+        return json({ ok: true, reference, message: "Application received and delivered to the St. Prosper College admissions queue." }, 201, headers);
       }
 
       if (path === "/api/public/enquiries" && request.method === "POST") {
@@ -548,7 +548,7 @@ export default {
       }
       return fail("Not found.", 404, headers);
     } catch (error) {
-      console.error("Prosper SHS API error:", error?.stack || error);
+      console.error("St. Prosper College API error:", error?.stack || error);
       return fail("Internal server error. Check Worker logs.", 500, headers);
     }
   },

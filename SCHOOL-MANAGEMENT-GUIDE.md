@@ -1,4 +1,4 @@
-# Prosper SHS School Management Platform
+# St. Prosper College School Management Platform
 
 ## Deployment
 

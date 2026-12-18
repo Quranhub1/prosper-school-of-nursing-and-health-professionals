@@ -1,6 +1,6 @@
-# Prosper School of Nursing and Health Professionals
+# St. Prosper College of Health Sciences
 
-Responsive static website for Prosper SHS, with a separate Cloudflare Worker API and D1/R2-backed content management.
+Responsive static website for St. Prosper College, with a separate Cloudflare Worker API and D1/R2-backed content management.
 
 ## Live links
 
@@ -63,7 +63,7 @@ Open `index.html` in a browser or serve this folder with any static HTTP server.
 
 ## Production checklist
 
-- Use only the approved Prosper SHS logo and Prosper-owned or properly licensed photographs.
+- Use only the approved St. Prosper College logo and Prosper-owned or properly licensed photographs.
 - Verify official telephone numbers, email, postal address and social accounts.
 - Have school management verify mission, vision, programme status, durations, entry requirements, governance, office holders, fees and intake dates.
 - Confirm enquiry and application forms are connected to the production backend.

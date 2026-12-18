@@ -1,4 +1,4 @@
-# Prosper SHS — Search Console, analytics and image optimisation
+# St. Prosper College — Search Console, analytics and image optimisation
 
 ## Administration links
 
@@ -21,7 +21,7 @@ The repository already includes `robots.txt` and `sitemap.xml`. Keep the sitemap
 
 ## Website analytics
 
-The public site sends a minimal page path to the Prosper SHS Cloudflare Worker. The Worker aggregates page views by day and path in D1. The Admin Portal's **SEO & analytics** section reads the protected `/api/admin/analytics` endpoint and displays the last 30 days of page views and popular pages.
+The public site sends a minimal page path to the St. Prosper College Cloudflare Worker. The Worker aggregates page views by day and path in D1. The Admin Portal's **SEO & analytics** section reads the protected `/api/admin/analytics` endpoint and displays the last 30 days of page views and popular pages.
 
 The current tracker uses session storage to avoid counting repeated reloads of the same page in the same browser tab session. It does not report unique people, demographics, or personal identities. Analytics will only populate when the deployed website can reach the deployed Worker and the Worker has the existing `page_views` table.
 
