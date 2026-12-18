@@ -60,7 +60,7 @@ async function auth(request, env) {
   ).bind(await digest(token), Math.floor(Date.now() / 1000)).first();
 }
 function cleanText(value, max = 500) { return String(value ?? "").trim().slice(0, max); }
-function mediaUrl(key) { if (!key) return ""; if (key.startsWith("static:")) return "/" + key.slice(7).replace(/^\\/+/, ""); return "/api/media/" + encodeURIComponent(key); }
+function mediaUrl(key) { if (!key) return ""; if (key.startsWith("static:")) return "/" + key.slice(7); return "/api/media/" + encodeURIComponent(key); }
 async function publicContent(env) {
   const rows = await env.DB.prepare(
     "SELECT id,type,title,body,url,media_key,sort_order,group_key FROM content WHERE published=1 ORDER BY type,group_key,sort_order,created_at"
