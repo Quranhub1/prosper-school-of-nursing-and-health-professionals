@@ -37,8 +37,8 @@ async function init(){
    const uniqueGallery=[...new Map(galleryItems.map(x=>[x.id||x.group_key+"-"+x.title,x])).values()];
    if(uniqueGallery.length){
     galleryRoot.classList.add("cms-gallery-grid");
-    galleryRoot.innerHTML=uniqueGallery.map(x=>'<article class="gallery-card"><div class="gallery-card-image"><img loading="lazy" decoding="async" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="gallery-card-copy"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body||"St. Prosper College of Health Sciences campus and learning.")+'</p></div></article>').join("");
-   }else{
+    galleryRoot.insertAdjacentHTML("beforeend",uniqueGallery.map(x=>'<article class="gallery-card"><div class="gallery-card-image"><img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="gallery-card-copy"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body||"St. Prosper College of Health Sciences campus and learning.")+'</p></div></article>').join(""));
+   }else if(!galleryRoot.querySelector(".gallery-photo")){
     galleryRoot.innerHTML='<div class="gallery-empty"><h3>Gallery images are being prepared</h3><p>Please check back shortly.</p></div>';
    }
   }else if(galleryRoot){
