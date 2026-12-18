@@ -1,4 +1,4 @@
-name: Validate Prosper SHS platform
+name: Validate St. Prosper College of Health Sciences platform
 on:
   pull_request:
     branches: [main]
