@@ -525,17 +525,18 @@ export default {
   },
   async scheduled(controller, env, ctx) {
     ctx.waitUntil((async () => {
-      const [records, admissions, enquiries, admissionHistory, enquiryHistory, pageViews] = await Promise.all([
+      const [records, admissions, enquiries, admissionHistory, enquiryHistory, pageViews, auditLogs] = await Promise.all([
         env.DB.prepare("SELECT * FROM school_records ORDER BY record_type,reference LIMIT 10000").all(),
         env.DB.prepare("SELECT * FROM admissions ORDER BY created_at DESC LIMIT 5000").all(),
         env.DB.prepare("SELECT * FROM enquiries ORDER BY created_at DESC LIMIT 5000").all(),
         env.DB.prepare("SELECT * FROM admission_status_history ORDER BY created_at DESC LIMIT 10000").all(),
         env.DB.prepare("SELECT * FROM enquiry_status_history ORDER BY created_at DESC LIMIT 10000").all(),
-        env.DB.prepare("SELECT * FROM page_views ORDER BY day DESC LIMIT 10000").all()
+        env.DB.prepare("SELECT * FROM page_views ORDER BY day DESC LIMIT 10000").all(),
+        env.DB.prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 20000").all()
       ]);
       const createdAt = new Date().toISOString();
       const key = "backups/prosper-shs-" + createdAt.replace(/[:.]/g, "-") + ".json";
-      const backup = { schema: 1, createdAt, records: records.results, admissions: admissions.results, enquiries: enquiries.results, admissionHistory: admissionHistory.results, enquiryHistory: enquiryHistory.results, pageViews: pageViews.results };
+      const backup = { schema: 1, createdAt, records: records.results, admissions: admissions.results, enquiries: enquiries.results, admissionHistory: admissionHistory.results, enquiryHistory: enquiryHistory.results, pageViews: pageViews.results, auditLogs: auditLogs.results };
       await env.MEDIA.put(key, JSON.stringify(backup), { httpMetadata: { contentType: "application/json", cacheControl: "private, no-store" } });
       await writeAudit(env, "system:scheduled-backup", "backup", "database", key, "Automatic daily backup");
       const old = await env.MEDIA.list({ prefix: "backups/", limit: 1000 });
