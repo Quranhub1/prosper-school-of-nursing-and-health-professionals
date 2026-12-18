@@ -182,6 +182,8 @@ $("gallery-form").onsubmit=async function(event){event.preventDefault();try{cons
 $("partner-form").onsubmit=async function(event){event.preventDefault();try{await addContent("partners",$("partner-name").value,$("partner-copy").value,$("partner-url").value,"","home");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
 $("news-form").onsubmit=async function(event){event.preventDefault();try{await addContent("news",$("news-title").value,$("news-date").value+" — "+$("news-copy").value,$("news-url").value,"","home");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
 $("refresh-admissions").onclick=loadAdmissions;$("admission-filter").onchange=loadAdmissions;$("refresh-enquiries").onclick=loadEnquiries;$("enquiry-filter").onchange=loadEnquiries;
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&$("panel-admissions").classList.contains("active"))loadAdmissions();});
+setInterval(function(){if(!document.hidden&&$("panel-admissions").classList.contains("active"))loadAdmissions();},45000);
 async function loadEnquiries(){
  const root=$("enquiries-list");root.innerHTML='<div class="empty">Loading enquiries…</div>';
  try{
