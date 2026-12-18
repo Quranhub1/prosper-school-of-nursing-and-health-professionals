@@ -1,5 +1,12 @@
 # Prosper SHS — Search Console, analytics and image optimisation
 
+## Administration links
+
+- **Public website:** https://quranhub1.github.io/psnms/
+- **Admin Portal:** https://quranhub1.github.io/psnms/admin.html
+
+Open the Admin Portal using the direct URL above. The page is hosted by GitHub Pages; its live CMS data and administrative actions depend on the separate Cloudflare Worker API at `https://prosper-shs-api.kaigwaakram123.workers.dev`. If the page loads but reports **Offline**, check the Worker deployment/status, browser network errors and the Worker CORS allowlist. A working page URL alone does not confirm that the API is reachable.
+
 ## Google Search Console
 
 The public site is hosted at `https://quranhub1.github.io/psnms/`. Add that exact URL as a **URL-prefix property** in [Google Search Console](https://search.google.com/search-console/welcome).
