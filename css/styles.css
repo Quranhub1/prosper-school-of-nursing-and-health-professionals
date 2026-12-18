@@ -85,3 +85,22 @@
 @keyframes prosper-gallery-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:700px){.gallery-track .tile{flex-basis:76vw;width:76vw;min-height:190px}.gallery-track{gap:12px;animation-duration:32s}}
 @media(prefers-reduced-motion:reduce){.carousel-hero .hero-slide{transition:none!important}.carousel-hero .hero-slide:not(.is-active){display:none}.gallery-track{animation:none;overflow-x:auto;max-width:100%;}.gallery{overflow-x:auto}}
+
+
+/* Animated illustrative statistics — all displayed values are sample design figures. */
+.stats-section{background:linear-gradient(135deg,#3b0d17,#6b1423 58%,#8d3948);color:#fff;overflow:hidden;position:relative}
+.stats-section:before{content:"";position:absolute;width:420px;height:420px;border:1px solid #ffffff16;border-radius:50%;right:-150px;top:-210px;box-shadow:0 0 0 45px #ffffff08,0 0 0 90px #ffffff05;pointer-events:none}
+.stats-section .container{position:relative;z-index:1}
+.stats-section .heading h2{color:#fff;margin:8px 0 10px}
+.stats-section .heading p{color:#f1dfe3}
+.stats-section .eyebrow{color:#f0d47a}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat-card{min-height:190px;padding:24px 16px;text-align:center;border:1px solid #ffffff30;border-radius:14px;background:#ffffff0d;backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .25s,background .25s}
+.stat-card:hover{transform:translateY(-5px);background:#ffffff18}
+.stat-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#c9a227;color:#fff;font-size:20px;margin-bottom:12px}
+.stat-number{font-size:clamp(32px,4vw,46px);line-height:1.1;font-weight:900;color:#f0d47a;font-variant-numeric:tabular-nums}
+.stat-label{font-size:14px;font-weight:700;color:#fff;margin-top:8px}
+.stats-disclaimer{text-align:center;color:#f1dfe3;font-size:12px;margin:20px 0 0}
+@media(max-width:800px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card{min-height:165px}}
+@media(max-width:420px){.stats-grid{gap:10px}.stat-card{padding:18px 10px;min-height:150px}.stat-label{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.stat-card{transition:none}}
