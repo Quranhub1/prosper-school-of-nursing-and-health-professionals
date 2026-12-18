@@ -1,25 +1,167 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#6b1423"><title>Prosper SHS | Admin CMS</title><style>
-:root{--wine:#6b1423;--dark:#45101a;--gold:#c9a227;--ink:#202633;--muted:#667085;--line:#e6e8ec;--bg:#f5f6f8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Arial,sans-serif}.shell{min-height:100vh;display:grid;grid-template-columns:245px 1fr}.side{background:var(--dark);color:white;padding:25px 18px}.brand{display:flex;align-items:center;gap:12px;padding:5px 5px 22px;border-bottom:1px solid #ffffff25}.brand img{width:45px;height:45px}.brand b{display:block}.brand small{font-size:10px;color:#e8c9ce}.nav{display:grid;gap:7px;margin-top:22px}.nav button{padding:12px;border:0;border-radius:8px;background:transparent;color:#f8e9ec;text-align:left;font:inherit;cursor:pointer}.nav button.active,.nav button:hover{background:#ffffff20}.main{min-width:0}.top{background:#fff;border-bottom:1px solid var(--line);padding:17px 28px;display:flex;justify-content:space-between;align-items:center}.status{background:#e8f5ed;color:#17633b;border-radius:30px;padding:6px 11px;font-size:12px;font-weight:700}.content{max-width:1100px;margin:auto;padding:28px}.intro{margin-bottom:22px}.intro h1{margin:0 0 5px;font-size:27px}.muted{color:var(--muted)}.panel{display:none}.panel.active{display:block}.box{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:17px}.box h2,.box h3{margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.field{display:grid;gap:6px}.full{grid-column:1/-1}label{font-weight:700;font-size:13px}input,textarea{width:100%;border:1px solid #cfd4dc;border-radius:8px;padding:11px;font:inherit}textarea{min-height:85px}.btn{border:0;border-radius:8px;padding:10px 15px;background:var(--wine);color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#f0e7e9;color:var(--wine)}.btn.danger{background:#fff0ef;color:#b42318}.btn:disabled{opacity:.55;cursor:not-allowed}.items{display:grid;gap:12px}.item{display:flex;gap:14px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:13px;background:#fff}.item-main{display:flex;align-items:center;gap:13px;min-width:0}.thumb{width:94px;height:66px;object-fit:cover;border-radius:7px;background:#eee}.item h3{font-size:15px;margin:0 0 3px}.item p{margin:0;color:var(--muted);font-size:13px}.empty{padding:28px;text-align:center;border:1px dashed #cbd0d8;border-radius:10px;color:var(--muted)}.notice{background:#fff8e7;border-left:4px solid var(--gold);padding:13px 15px;margin-bottom:18px;border-radius:0 8px 8px 0;font-size:13px}.auth{max-width:470px;margin:8vh auto;padding:26px}.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}@media(max-width:760px){.shell{grid-template-columns:1fr}.side{padding:12px 14px}.brand{padding-bottom:10px}.nav{display:flex;overflow:auto;margin-top:10px}.nav button{white-space:nowrap}.content{padding:18px 14px}.top{padding:13px 15px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.item{align-items:flex-start;flex-direction:column}.item-main{align-items:flex-start}}
-</style></head><body>
-<div id="auth-view" class="box auth"><h1>Prosper SHS Admin</h1><p class="muted">Sign in to manage published website content.</p><div id="login-fields"><div class="field"><label>Username</label><input id="username" autocomplete="username"></div><div class="field" style="margin-top:12px"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div><div class="actions"><button class="btn" id="login">Sign in</button></div><p class="muted" id="auth-message" role="status"></p><details style="margin-top:20px"><summary>First-time administrator setup</summary><p class="muted">Only use this once after the BOOTSTRAP_TOKEN secret has been configured on the Worker. Remove that secret after setup.</p><div class="field"><label>One-time setup token</label><input id="setup-token" type="password"></div><div class="field" style="margin-top:10px"><label>Create username</label><input id="setup-user"></div><div class="field" style="margin-top:10px"><label>Create password (12+ characters)</label><input id="setup-pass" type="password"></div><button class="btn secondary" id="setup" style="margin-top:12px">Create administrator</button></details></div></div>
-<div id="app" class="shell hidden"><aside class="side"><div class="brand"><img src="images/logo.svg" alt=""><div><b>PROSPER SHS</b><small>CONTENT MANAGEMENT</small></div></div><nav class="nav"><button class="active" data-panel="slides">▣ Carousel</button><button data-panel="partners">✚ Partners</button><button data-panel="news">▤ News & updates</button></nav><p style="font-size:12px;color:#e8c9ce;margin-top:30px">Published content is stored in Cloudflare D1. Uploaded images are stored in R2.</p></aside><main class="main"><header class="top"><b>Website content dashboard</b><div class="actions"><span class="status" id="connection">Connected</span><button class="btn secondary" id="logout">Sign out</button></div></header><div class="content"><div class="intro"><h1>Manage website content</h1><div class="muted">Add and remove homepage slides, partner institutions and news updates.</div></div><div class="notice"><b>Image upload limit: 4 MB per image.</b> JPEG, PNG and WebP are supported. Upload only images owned by or licensed to Prosper SHS. Published changes appear on the public website when the API is reachable.</div>
-<section class="panel active" id="panel-slides"><div class="box"><h2>Add homepage slide</h2><form id="slide-form" class="grid"><div class="field full"><label>Image (maximum 4 MB)</label><input id="slide-image" type="file" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Slide heading</label><input id="slide-title" maxlength="150" required></div><div class="field"><label>Small heading</label><input id="slide-kicker" maxlength="150"></div><div class="field full"><label>Description</label><textarea id="slide-copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Upload and publish slide</button></div></form></div><div class="box"><h2>Published carousel slides</h2><div class="items" id="slides-list"></div></div></section>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#6b1423">
+<title>Prosper SHS | Administration Portal</title>
+<style>
+:root{--wine:#6b1423;--dark:#45101a;--gold:#c9a227;--ink:#202633;--muted:#667085;--line:#e6e8ec;--bg:#f5f6f8;--green:#17633b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Arial,sans-serif}
+.shell{min-height:100vh;display:grid;grid-template-columns:255px 1fr}.side{background:var(--dark);color:#fff;padding:22px 16px}
+.brand{display:flex;align-items:center;gap:12px;padding:5px 5px 20px;border-bottom:1px solid #ffffff25}.brand img{width:44px;height:44px}.brand b,.brand small{display:block}.brand small{font-size:10px;color:#e8c9ce}
+.nav{display:grid;gap:5px;margin-top:18px}.nav button{padding:10px 12px;border:0;border-radius:8px;background:transparent;color:#f8e9ec;text-align:left;font:inherit;cursor:pointer}.nav button.active,.nav button:hover{background:#ffffff20}
+.main{min-width:0}.top{background:#fff;border-bottom:1px solid var(--line);padding:15px 25px;display:flex;justify-content:space-between;align-items:center;gap:12px}.status{border-radius:30px;padding:5px 11px;background:#e8f5ed;color:var(--green);font-size:12px;font-weight:700}
+.content{max-width:1250px;margin:auto;padding:25px}.intro{margin-bottom:20px}.intro h1{margin:0 0 5px;font-size:26px}.muted{color:var(--muted)}.panel{display:none}.panel.active{display:block}
+.box{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #22121808}.box h2,.box h3{margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:grid;gap:5px}.full{grid-column:1/-1}label{font-weight:700;font-size:13px}
+input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padding:10px;font:inherit;background:#fff}textarea{min-height:75px;resize:vertical}
+.btn{border:0;border-radius:8px;padding:9px 13px;background:var(--wine);color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#f0e7e9;color:var(--wine)}.btn.danger{background:#fff0ef;color:var(--red)}.btn.good{background:var(--green)}.btn:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.items{display:grid;gap:12px}.item{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff}.item-head{display:flex;gap:12px;align-items:flex-start}.thumb{width:130px;height:88px;object-fit:cover;border-radius:7px;background:#eee;flex:none}.item-main{min-width:0;flex:1}.item p{margin:4px 0;color:var(--muted);font-size:13px}.empty{padding:25px;text-align:center;border:1px dashed #cbd0d8;border-radius:10px;color:var(--muted)}
+.notice{background:#fff8e7;border-left:4px solid var(--gold);padding:12px 14px;margin-bottom:16px;border-radius:0 8px 8px 0;font-size:13px}.auth{max-width:470px;margin:8vh auto;padding:25px}.hidden{display:none!important}.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#f0f1f3;font-size:12px;font-weight:700;text-transform:capitalize}.pill.approved{background:#e8f5ed;color:var(--green)}.pill.rejected{background:#fff0ef;color:var(--red)}.pill.verified{background:#eef4ff;color:#244b91}
+.history{margin-top:10px;padding:10px;background:#f7f7f8;border-radius:8px}.history p{margin:5px 0}
+@media(max-width:800px){.shell{grid-template-columns:1fr}.side{padding:12px}.brand{padding-bottom:10px}.nav{display:flex;overflow:auto;margin-top:10px}.nav button{white-space:nowrap;flex:none}.content{padding:15px}.top{padding:12px 15px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.item-head{flex-direction:column}.thumb{width:100%;height:160px}.top{align-items:flex-start;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="auth-view" class="box auth">
+<h1>Prosper SHS Administration</h1><p class="muted">Sign in to manage website content and admissions applications.</p>
+<div class="field"><label for="username">Username</label><input id="username" autocomplete="username"></div>
+<div class="field" style="margin-top:10px"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"></div>
+<div class="actions"><button class="btn" id="login">Sign in</button></div><p id="auth-message" class="muted" role="status"></p>
+<details style="margin-top:18px"><summary>First-time administrator setup</summary><p class="muted">Use only once when BOOTSTRAP_TOKEN has been configured on the Worker. Remove that secret after creating the administrator.</p>
+<div class="field"><label for="setup-token">One-time setup token</label><input id="setup-token" type="password"></div>
+<div class="field" style="margin-top:9px"><label for="setup-user">Create username</label><input id="setup-user"></div>
+<div class="field" style="margin-top:9px"><label for="setup-pass">Create password (12+ characters)</label><input id="setup-pass" type="password"></div>
+<button class="btn secondary" id="setup" style="margin-top:10px">Create administrator</button></details>
+</div>
+
+<div id="app" class="shell hidden">
+<aside class="side"><div class="brand"><img src="images/logo.svg" alt=""><div><b>PROSPER SHS</b><small>ADMINISTRATION PORTAL</small></div></div>
+<nav class="nav">
+<button class="active" data-panel="carousel-home">Homepage carousel</button>
+<button data-panel="carousel-admissions">Admissions carousel</button>
+<button data-panel="carousel-campus">Campus carousel</button>
+<button data-panel="carousel-student-life">Student life carousel</button>
+<button data-panel="carousel-facilities">Facilities carousel</button>
+<button data-panel="gallery">Gallery</button>
+<button data-panel="admissions">Applications</button>
+<button data-panel="partners">Partners</button>
+<button data-panel="news">News & updates</button>
+</nav><p style="font-size:12px;color:#e8c9ce;margin-top:24px">Content is stored in Cloudflare D1. Uploaded media is stored in Cloudflare R2.</p></aside>
+<main class="main">
+<header class="top"><b>Website and admissions management</b><div class="actions"><span class="status" id="connection">Connected</span><button class="btn secondary" id="logout">Sign out</button></div></header>
+<div class="content">
+<div class="intro"><h1 id="page-title">Homepage carousel</h1><div class="muted">Manage published content and applicant processing from this portal.</div></div>
+<div class="notice"><b>Media uploads:</b> JPEG, PNG and WebP up to 4 MB. Only upload images approved for publication by Prosper SHS.</div>
+
+<section class="panel active" id="panel-carousel-home" data-carousel-panel="home"><div class="box"><h2>Homepage hero carousel</h2><p class="muted">Add, edit, reorder, publish or remove homepage hero slides.</p><form class="grid" data-carousel-form="home"><div class="field full"><label>Slide image</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Heading</label><input name="title" maxlength="150" required></div><div class="field"><label>Eyebrow / small heading</label><input name="kicker" maxlength="150"></div><div class="field full"><label>Description</label><textarea name="copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Add homepage slide</button></div></form></div><div class="box"><h2>Homepage slides</h2><div class="items" id="carousel-list-home"></div></div></section>
+
+<section class="panel" id="panel-carousel-admissions" data-carousel-panel="admissions"><div class="box"><h2>Admissions carousel</h2><p class="muted">Images and messages shown in the admissions area.</p><form class="grid" data-carousel-form="admissions"><div class="field full"><label>Slide image</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Heading</label><input name="title" maxlength="150" required></div><div class="field"><label>Eyebrow / small heading</label><input name="kicker" maxlength="150"></div><div class="field full"><label>Description</label><textarea name="copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Add admissions slide</button></div></form></div><div class="box"><h2>Admissions slides</h2><div class="items" id="carousel-list-admissions"></div></div></section>
+
+<section class="panel" id="panel-carousel-campus" data-carousel-panel="campus"><div class="box"><h2>Campus highlights carousel</h2><p class="muted">Manage campus views, learning spaces and approved school photographs.</p><form class="grid" data-carousel-form="campus"><div class="field full"><label>Slide image</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Heading</label><input name="title" maxlength="150" required></div><div class="field"><label>Eyebrow / small heading</label><input name="kicker" maxlength="150"></div><div class="field full"><label>Description</label><textarea name="copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Add campus slide</button></div></form></div><div class="box"><h2>Campus slides</h2><div class="items" id="carousel-list-campus"></div></div></section>
+
+<section class="panel" id="panel-carousel-student-life" data-carousel-panel="student-life"><div class="box"><h2>Student life carousel</h2><p class="muted">Manage approved student activities and community life images.</p><form class="grid" data-carousel-form="student-life"><div class="field full"><label>Slide image</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Heading</label><input name="title" maxlength="150" required></div><div class="field"><label>Eyebrow / small heading</label><input name="kicker" maxlength="150"></div><div class="field full"><label>Description</label><textarea name="copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Add student life slide</button></div></form></div><div class="box"><h2>Student life slides</h2><div class="items" id="carousel-list-student-life"></div></div></section>
+
+<section class="panel" id="panel-carousel-facilities" data-carousel-panel="facilities"><div class="box"><h2>Facilities carousel</h2><p class="muted">Manage laboratories, library, classrooms and other approved facilities.</p><form class="grid" data-carousel-form="facilities"><div class="field full"><label>Slide image</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Heading</label><input name="title" maxlength="150" required></div><div class="field"><label>Eyebrow / small heading</label><input name="kicker" maxlength="150"></div><div class="field full"><label>Description</label><textarea name="copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Add facilities slide</button></div></form></div><div class="box"><h2>Facilities slides</h2><div class="items" id="carousel-list-facilities"></div></div></section>
+
+<section class="panel" id="panel-gallery"><div class="box"><h2>Add gallery photograph</h2><form id="gallery-form" class="grid"><div class="field full"><label>Image</label><input id="gallery-image" type="file" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Caption</label><input id="gallery-title" maxlength="150" required></div><div class="field"><label>Category</label><select id="gallery-category"><option>Campus and facilities</option><option>Classroom learning</option><option>Skills practice</option><option>Student life</option><option>Community outreach</option><option>Events and graduation</option></select></div><div class="field full"><button class="btn">Upload gallery image</button></div></form></div><div class="box"><h2>Published gallery images</h2><div class="items" id="gallery-list"></div></div></section>
+
+<section class="panel" id="panel-admissions"><div class="box"><h2>Admissions applications</h2><p class="muted">Review submissions, verify applicant details, and record official decisions. Applicant data is visible only to signed-in administrators.</p><div class="actions"><button class="btn secondary" id="refresh-admissions">Refresh applications</button><select id="admission-filter" style="max-width:210px"><option value="all">All applications</option><option value="pending">Pending</option><option value="verified">Verified</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div><div class="items" id="admissions-list" style="margin-top:15px"></div></div></section>
+
 <section class="panel" id="panel-partners"><div class="box"><h2>Add partner institution</h2><form id="partner-form" class="grid"><div class="field"><label>Institution name</label><input id="partner-name" maxlength="150" required></div><div class="field"><label>Website (optional)</label><input id="partner-url" type="url" placeholder="https://"></div><div class="field full"><label>Description</label><textarea id="partner-copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Publish partner</button></div></form></div><div class="box"><h2>Published partners</h2><div class="items" id="partners-list"></div></div></section>
+
 <section class="panel" id="panel-news"><div class="box"><h2>Publish news or update</h2><form id="news-form" class="grid"><div class="field full"><label>Headline</label><input id="news-title" maxlength="150" required></div><div class="field"><label>Publication date</label><input id="news-date" type="date" required></div><div class="field"><label>Related link (optional)</label><input id="news-url" type="url" placeholder="https://"></div><div class="field full"><label>Summary</label><textarea id="news-copy" maxlength="1000" required></textarea></div><div class="field full"><button class="btn">Publish update</button></div></form></div><div class="box"><h2>Published news</h2><div class="items" id="news-list"></div></div></section>
 </div></main></div>
+
 <script>
-(()=>{const API='https://prosper-shs-api.kaigwaakram123.workers.dev';let token='';const $=id=>document.getElementById(id);const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));async function call(path,opts={}){const h={...(opts.headers||{})};if(token)h.Authorization='Bearer '+token;const r=await fetch(API+path,{...opts,headers:h});const data=await r.json().catch(()=>({error:'Invalid API response'}));if(!r.ok)throw new Error(data.error||'Request failed ('+r.status+')');return data}function showApp(){ $('auth-view').classList.add('hidden');$('app').classList.remove('hidden');load()}function message(t){$('auth-message').textContent=t}
-$('login').onclick=async()=>{try{const d=await call('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})});token=d.token;showApp()}catch(e){message(e.message)}};
-$('setup').onclick=async()=>{try{const d=await fetch(API+'/api/auth/setup',{method:'POST',headers:{'Content-Type':'application/json','X-Setup-Token':$('setup-token').value},body:JSON.stringify({username:$('setup-user').value,password:$('setup-pass').value})});const j=await d.json();if(!d.ok)throw new Error(j.error||'Setup failed');message('Administrator created. Remove the BOOTSTRAP_TOKEN secret in Cloudflare, then sign in.')}catch(e){message(e.message)}};
-$('logout').onclick=async()=>{try{await call('/api/auth/logout',{method:'POST'})}catch(e){}token='';$('app').classList.add('hidden');$('auth-view').classList.remove('hidden')};
-document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-panel]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+b.dataset.panel))});
-async function upload(file){if(!file)throw new Error('Choose an image.');if(file.size>4*1024*1024)throw new Error('Image exceeds the 4 MB limit.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Use JPEG, PNG or WebP.');const d=await call('/api/admin/media',{method:'POST',headers:{'Content-Type':file.type},body:file});return d.key}
-async function add(type,title,body,url='',media_key=''){await call('/api/admin/content',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,title,body,url,media_key,published:true})});await load()}
-$('slide-form').onsubmit=async e=>{e.preventDefault();try{const key=await upload($('slide-image').files[0]);await add('slides',$('slide-title').value,$('slide-kicker').value+' — '+$('slide-copy').value,'',key);e.target.reset()}catch(e){alert(e.message)}};
-$('partner-form').onsubmit=async e=>{e.preventDefault();try{await add('partners',$('partner-name').value,$('partner-copy').value,$('partner-url').value);e.target.reset()}catch(e){alert(e.message)}};
-$('news-form').onsubmit=async e=>{e.preventDefault();try{await add('news',$('news-title').value,$('news-date').value+' — '+$('news-copy').value,$('news-url').value);e.target.reset()}catch(e){alert(e.message)}};
-async function remove(id){if(!confirm('Permanently delete this published item?'))return;try{await call('/api/admin/content/'+encodeURIComponent(id),{method:'DELETE'});await load()}catch(e){alert(e.message)}}
-async function load(){try{$('connection').textContent='Connected';const d=await call('/api/admin/content');const rows=d.content||[];render('slides-list',rows.filter(x=>x.type==='slides'));render('partners-list',rows.filter(x=>x.type==='partners'));render('news-list',rows.filter(x=>x.type==='news'))}catch(e){$('connection').textContent='API error';alert(e.message)}}
-function render(id,items){$(id).innerHTML=items.length?items.map(x=>'<article class="item"><div class="item-main">'+(x.image?'<img class="thumb" src="'+esc(API+x.image)+'" alt="">':'')+'<div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+(x.url?' · <a href="'+esc(x.url)+'" target="_blank" rel="noopener">Open link</a>':'')+'</p></div></div><button class="btn danger" data-remove="'+esc(x.id)+'">Delete</button></article>').join(''):'<div class="empty">No published items yet.</div>';$(id).querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>remove(b.dataset.remove))}
-})();
-</script></body></html>
+(function(){
+const API="https://prosper-shs-api.kaigwaakram123.workers.dev";
+let token="";
+const $=id=>document.getElementById(id);
+const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function call(path,options){
+  options=options||{};const headers=Object.assign({},options.headers||{});
+  if(token)headers.Authorization="Bearer "+token;
+  const response=await fetch(API+path,Object.assign({},options,{headers}));
+  const data=await response.json().catch(()=>({error:"Invalid API response"}));
+  if(!response.ok)throw new Error(data.error||"Request failed ("+response.status+")");
+  return data;
+}
+function authMessage(message){$("auth-message").textContent=message;}
+function showApp(){ $("auth-view").classList.add("hidden");$("app").classList.remove("hidden");loadContent(); }
+$("login").onclick=async function(){try{const data=await call("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("username").value,password:$("password").value})});token=data.token;showApp();}catch(error){authMessage(error.message);}};
+$("setup").onclick=async function(){try{const response=await fetch(API+"/api/auth/setup",{method:"POST",headers:{"Content-Type":"application/json","X-Setup-Token":$("setup-token").value},body:JSON.stringify({username:$("setup-user").value,password:$("setup-pass").value})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Setup failed");authMessage("Administrator created. Remove the BOOTSTRAP_TOKEN secret in Cloudflare, then sign in.");}catch(error){authMessage(error.message);}};
+$("logout").onclick=async function(){try{await call("/api/auth/logout",{method:"POST"});}catch(error){}token="";$("app").classList.add("hidden");$("auth-view").classList.remove("hidden");};
+document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListener("click",function(){
+  document.querySelectorAll("[data-panel]").forEach(item=>item.classList.toggle("active",item===button));
+  document.querySelectorAll(".panel").forEach(panel=>panel.classList.toggle("active",panel.id==="panel-"+button.dataset.panel));
+  $("page-title").textContent=button.textContent.trim();
+  if(button.dataset.panel==="admissions")loadAdmissions();
+}));
+async function upload(file){
+  if(!file)throw new Error("Choose an image.");
+  if(file.size>4*1024*1024)throw new Error("Image exceeds the 4 MB limit.");
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use JPEG, PNG or WebP.");
+  const data=await call("/api/admin/media",{method:"POST",headers:{"Content-Type":file.type},body:file});
+  return data.key;
+}
+async function addContent(type,title,body,url,mediaKey,groupKey){
+  await call("/api/admin/content",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:type,title:title,body:body,url:url||"",media_key:mediaKey||"",group_key:groupKey||"home",published:true})});
+}
+document.querySelectorAll("[data-carousel-form]").forEach(form=>form.addEventListener("submit",async function(event){
+  event.preventDefault();const group=form.dataset.carouselForm;const data=new FormData(form);
+  try{const key=await upload(data.get("image"));await addContent("slides",data.get("title"),data.get("kicker")+" — "+data.get("copy"),"",key,group);form.reset();await loadContent();}catch(error){alert(error.message);}
+}));
+async function deleteContent(id){if(!confirm("Permanently delete this item?"))return;try{await call("/api/admin/content/"+encodeURIComponent(id),{method:"DELETE"});await loadContent();}catch(error){alert(error.message);}}
+function renderCarousel(group,items){
+  const root=$("carousel-list-"+group);
+  root.innerHTML=items.length?items.map(item=>'<article class="item" data-slide="'+esc(item.id)+'"><div class="item-head">'+(item.image?'<img class="thumb" src="'+esc(API+item.image)+'" alt="">':'')+'<div class="item-main"><div class="field"><label>Slide heading</label><input data-title value="'+esc(item.title)+'" maxlength="150"></div><div class="field"><label>Small heading</label><input data-kicker value="'+esc((item.body||"").split(" — ")[0])+'" maxlength="150"></div><div class="field"><label>Description</label><textarea data-copy maxlength="1000">'+esc((item.body||"").split(" — ").slice(1).join(" — "))+'</textarea></div><div class="grid"><div class="field"><label>Order</label><input data-order type="number" min="0" max="10000" value="'+Number(item.sort_order||0)+'"></div><div class="field"><label>Visibility</label><select data-published><option value="1" '+(item.published!==0?'selected':'')+'>Published</option><option value="0" '+(item.published===0?'selected':'')+'>Hidden</option></select></div></div><div class="field"><label>Replace image (optional)</label><input data-image type="file" accept="image/jpeg,image/png,image/webp"></div><div class="actions"><button class="btn" data-save>Save changes</button><button class="btn danger" data-delete>Delete</button></div></div></div></article>').join(""):'<div class="empty">No slides in this carousel yet.</div>';
+  root.querySelectorAll("[data-save]").forEach(button=>button.onclick=async function(){
+    const card=button.closest("[data-slide]");const file=card.querySelector("[data-image]").files[0];
+    try{button.disabled=true;let mediaKey; if(file)mediaKey=await upload(file);
+      const body={title:card.querySelector("[data-title]").value,body:card.querySelector("[data-kicker]").value+" — "+card.querySelector("[data-copy]").value,sort_order:Number(card.querySelector("[data-order]").value)||0,published:card.querySelector("[data-published]").value==="1"};
+      if(mediaKey)body.media_key=mediaKey;
+      await call("/api/admin/content/"+encodeURIComponent(card.dataset.slide),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      await loadContent();
+    }catch(error){alert(error.message);}finally{button.disabled=false;}
+  });
+  root.querySelectorAll("[data-delete]").forEach(button=>button.onclick=()=>deleteContent(button.closest("[data-slide]").dataset.slide));
+}
+async function loadContent(){
+  try{
+    $("connection").textContent="Connected";
+    const data=await call("/api/admin/content");const rows=data.content||[];
+    ["home","admissions","campus","student-life","facilities"].forEach(group=>renderCarousel(group,rows.filter(item=>item.type==="slides"&&(item.group_key||"home")===group)));
+    renderList("gallery-list",rows.filter(item=>item.type==="news"&&item.group_key==="gallery"),true);
+    renderList("partners-list",rows.filter(item=>item.type==="partners"),false);
+    renderList("news-list",rows.filter(item=>item.type==="news"&&item.group_key!=="gallery"),false);
+  }catch(error){$("connection").textContent="API error";console.error(error);alert(error.message);}
+}
+function renderList(id,items,images){
+  $(id).innerHTML=items.length?items.map(item=>'<article class="item"><div class="item-head">'+(images&&item.image?'<img class="thumb" src="'+esc(API+item.image)+'" alt="">':'')+'<div class="item-main"><h3>'+esc(item.title)+'</h3><p>'+esc(item.body)+(item.url?' · <a href="'+esc(item.url)+'" target="_blank" rel="noopener">Open link</a>':'')+'</p></div></div><div class="actions"><button class="btn danger" data-delete-item="'+esc(item.id)+'">Delete</button></div></article>').join(""):'<div class="empty">No items published yet.</div>';
+  $(id).querySelectorAll("[data-delete-item]").forEach(button=>button.onclick=()=>deleteContent(button.dataset.deleteItem));
+}
+$("gallery-form").onsubmit=async function(event){event.preventDefault();try{const key=await upload($("gallery-image").files[0]);await addContent("news",$("gallery-title").value,$("gallery-category").value,"",key,"gallery");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
+$("partner-form").onsubmit=async function(event){event.preventDefault();try{await addContent("partners",$("partner-name").value,$("partner-copy").value,$("partner-url").value,"","home");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
+$("news-form").onsubmit=async function(event){event.preventDefault();try{await addContent("news",$("news-title").value,$("news-date").value+" — "+$("news-copy").value,$("news-url").value,"","home");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
+$("refresh-admissions").onclick=loadAdmissions;$("admission-filter").onchange=loadAdmissions;
+async function loadAdmissions(){
+  const root=$("admissions-list");root.innerHTML='<div class="empty">Loading applications…</div>';
+  try{
+    const data=await call("/api/admin/admissions");const filter=$("admission-filter").value;
+    const rows=(data.admissions||[]).filter(item=>filter==="all"||item.status===filter);
+    root.innerHTML=rows.length?rows.map(item=>'<article class="item" data-application="'+esc(item.id)+'"><div class="item-head"><div class="item-main"><h3>'+esc(item.full_name)+' <span class="pill '+esc(item.status)+'">'+esc(item.status)+'</span></h3><p><b>Reference:</b> PSH-'+esc(item.id.slice(0,8).toUpperCase())+' · <b>Programme:</b> '+esc(item.program)+'</p><p><b>Email:</b> '+esc(item.email)+' · <b>Telephone:</b> '+esc(item.phone)+'</p><p><b>Received:</b> '+esc(item.created_at)+' · <b>Last updated:</b> '+esc(item.updated_at)+'</p><p>'+esc(item.message)+'</p><div class="field"><label>Administrative note (internal)</label><textarea data-note>'+esc(item.admin_note)+'</textarea></div><div class="actions"><button class="btn secondary" data-status="pending">Set pending</button><button class="btn secondary" data-status="verified">Verify</button><button class="btn good" data-status="approved">Approve</button><button class="btn danger" data-status="rejected">Reject</button><button class="btn secondary" data-history>View status history</button></div><div class="history hidden" data-history-panel></div></div></div></article>').join(""):'<div class="empty">No applications match this filter.</div>';
+    root.querySelectorAll("[data-status]").forEach(button=>button.onclick=async function(){
+      const card=button.closest("[data-application]");
+      try{button.disabled=true;await call("/api/admin/admissions/"+encodeURIComponent(card.dataset.application),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:button.dataset.status,admin_note:card.querySelector("[data-note]").value})});await loadAdmissions();}catch(error){alert(error.message);}finally{button.disabled=false;}
+    });
+    root.querySelectorAll("[data-history]").forEach(button=>button.onclick=async function(){
+      const card=button.closest("[data-application]"),panel=card.querySelector("[data-history-panel]");
+      if(!panel.classList.contains("hidden")){panel.classList.add("hidden");return;}
+      try{const history=await call("/api/admin/admissions/"+encodeURIComponent(card.dataset.application)+"/history");const entries=history.history||[];panel.innerHTML=entries.length?entries.map(entry=>'<p><b>'+esc(entry.from_status||"new")+' → '+esc(entry.to_status)+'</b> · '+esc(entry.created_at)+'<br>'+esc(entry.admin_note)+' <small>by '+esc(entry.changed_by)+'</small></p>').join(""):'<p>No status history available.</p>';panel.classList.remove("hidden");}catch(error){panel.textContent=error.message;panel.classList.remove("hidden");}
+    });
+  }catch(error){root.innerHTML='<div class="empty">Unable to load applications: '+esc(error.message)+'</div>';}
+}
+})();</script>
+</body></html>
