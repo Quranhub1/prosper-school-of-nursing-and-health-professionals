@@ -1,7 +1,7 @@
 (function(){
 const API="https://prosper-shs-api.kaigwaakram123.workers.dev";
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const imageSrc=image=>image&&image.startsWith("/")?image:API+image;
+const imageSrc=image=>{if(!image)return "";if(/^https?:\/\//i.test(image))return image;if(image.startsWith("/api/media/"))return API+image;return new URL(image.replace(/^\/+/, ""),new URL("./",document.baseURI)).href;}
 async function init(){
  try{
   const response=await fetch(API+"/api/public/content",{headers:{"Accept":"application/json"}});
@@ -26,7 +26,7 @@ async function init(){
    }
   }
   const managedImages=items.filter(x=>x.type==="news"&&x.group_key==="site-images"&&x.image);
-  managedImages.forEach(item=>{const target=document.querySelector('[data-image-slot="'+CSS.escape(item.title)+'"]');if(target){target.src=API+item.image;target.alt=item.title.replace(/[-]/g," ");const tag=target.parentElement&&target.parentElement.querySelector(".sample-tag");if(tag)tag.remove();}});
+  managedImages.forEach(item=>{const target=document.querySelector('[data-image-slot="'+CSS.escape(item.title)+'"]');if(target){target.src=imageSrc(item.image);target.alt=item.title.replace(/[-]/g," ");const tag=target.parentElement&&target.parentElement.querySelector(".sample-tag");if(tag)tag.remove();}});
   document.querySelectorAll("[data-image-slot]").forEach(target=>{if(!target.getAttribute("src")){target.hidden=true;const wrapper=target.closest(".card-top,.visual,.tile");if(wrapper)wrapper.hidden=true;}});
   const gallery=items.filter(x=>x.type==="news"&&x.group_key==="gallery"&&x.image);
   const galleryRoot=document.querySelector(".gallery");
