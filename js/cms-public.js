@@ -24,6 +24,9 @@ async function init(){
     }
    }
   }
+  const managedImages=items.filter(x=>x.type==="news"&&x.group_key==="site-images"&&x.image);
+  managedImages.forEach(item=>{const target=document.querySelector('[data-image-slot="'+CSS.escape(item.title)+'"]');if(target){target.src=API+item.image;target.alt=item.title.replace(/[-]/g," ");const tag=target.parentElement&&target.parentElement.querySelector(".sample-tag");if(tag)tag.remove();}});
+  document.querySelectorAll("[data-image-slot]").forEach(target=>{if(!target.getAttribute("src")){target.hidden=true;const wrapper=target.closest(".card-top,.visual,.tile");if(wrapper)wrapper.hidden=true;}});
   const gallery=items.filter(x=>x.type==="news"&&x.group_key==="gallery"&&x.image);
   const galleryRoot=document.querySelector(".gallery");
   if(galleryRoot&&gallery.length) galleryRoot.innerHTML=gallery.map(x=>'<div class="tile"><img loading="lazy" src="'+API+esc(x.image)+'" alt="'+esc(x.title)+'"><span>'+esc(x.title)+' <small>'+esc(x.body)+'</small></span></div>').join("");
@@ -49,7 +52,7 @@ async function init(){
    section.querySelector(".cms-carousel-next").addEventListener("click",()=>track.scrollBy({left:Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
    const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);
   });
-  const partners=items.filter(x=>x.type==="partners"), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery");
+  const partners=items.filter(x=>x.type==="partners"), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery"&&x.group_key!=="site-images");
   if(partners.length||news.length){
    const section=document.createElement("section");section.className="section soft";section.id="live-school-updates";
    section.innerHTML='<div class="container">'+(partners.length?'<div class="heading"><span class="eyebrow">Our network</span><h2>Partner Institutions</h2><p>Institutions and organisations connected with Prosper SHS.</p></div><div class="cards" id="cms-partners"></div>':'')+(news.length?'<div class="heading" style="margin-top:48px"><span class="eyebrow">Stay informed</span><h2>Latest News & Updates</h2></div><div class="cards" id="cms-news"></div>':'')+'</div>';
