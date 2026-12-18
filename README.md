@@ -12,6 +12,23 @@ The Admin Portal is a separate page and is not part of the public website naviga
 
 The Admin Portal supports website content management, admissions notices, school location and map publishing, media uploads, and SEO/analytics tools.
 
+## Prosper SHS CMS administration
+
+The public site uses the Cloudflare Worker API at `https://prosper-shs-api.kaigwaakram123.workers.dev`.
+
+### First administrator setup
+
+The first administrator is created through `POST /api/auth/setup`. This endpoint requires the Worker secret named `BOOTSTRAP_TOKEN`, supplied in the request header `X-Setup-Token`.
+
+**Security: never put the actual BOOTSTRAP_TOKEN value in this README, source code, Git commits, screenshots, or other public files.** Store it only as a Cloudflare Worker secret:
+
+1. In Cloudflare, open **Workers & Pages → prosper-shs-api → Settings → Variables and Secrets**.
+2. Create or update `BOOTSTRAP_TOKEN` as a secret, not a plain-text variable.
+3. Use that exact secret value in the admin page's first-time setup form.
+4. Keep the token private. Rotate it in Cloudflare if it is exposed.
+
+The token is separate from the administrator username and password. A placeholder such as `<your BOOTSTRAP_TOKEN secret>` is documentation only, not a usable token. If setup fails, inspect the `prosper-shs-api` Worker logs and confirm that the configured secret matches the submitted value.
+
 ## Run locally
 
 Open `index.html` in a browser or serve this folder with any static HTTP server. No frontend build step is required.
