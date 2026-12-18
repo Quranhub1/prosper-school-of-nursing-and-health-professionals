@@ -67,6 +67,12 @@ async function publicContent(env) {
   ).all();
   return rows.results.map(row => ({ ...row, image: mediaUrl(row.media_key), media_key: undefined }));
 }
+async function adminContent(env) {
+  const rows = await env.DB.prepare(
+    "SELECT id,type,title,body,url,media_key,sort_order,group_key,published,created_at,updated_at FROM content ORDER BY type,group_key,sort_order,created_at"
+  ).all();
+  return rows.results.map(row => ({ ...row, image: mediaUrl(row.media_key), media_key: undefined }));
+}
 function validEmail(value) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value); }
 
 export default {
@@ -159,7 +165,7 @@ export default {
         if (!user) return fail("Administrator sign-in required.", 401, headers);
 
         if (path === "/api/admin/content" && request.method === "GET") {
-          return json({ content: await publicContent(env) }, 200, headers);
+          return json({ content: await adminContent(env) }, 200, headers);
         }
         if (path === "/api/admin/content" && request.method === "POST") {
           const body = await request.json().catch(() => null);
