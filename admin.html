@@ -131,6 +131,7 @@ async function call(path,options){
 function authMessage(message){$("auth-message").textContent=message;}
 function showApp(){ $("auth-view").classList.add("hidden");$("app").classList.remove("hidden");loadContent(); }
 $("login").onclick=async function(){try{const data=await call("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("username").value,password:$("password").value})});token=data.token;showApp();}catch(error){authMessage(error.message);}};
+$("password").addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();$("login").click();}});
 $("setup").onclick=async function(){try{const response=await fetch(API+"/api/auth/setup",{method:"POST",headers:{"Content-Type":"application/json","X-Setup-Token":$("setup-token").value},body:JSON.stringify({username:$("setup-user").value,password:$("setup-pass").value})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Setup failed");authMessage("Administrator created. Remove the BOOTSTRAP_TOKEN secret in Cloudflare, then sign in.");}catch(error){authMessage(error.message);}};
 $("logout").onclick=async function(){try{await call("/api/auth/logout",{method:"POST"});}catch(error){}token="";$("app").classList.add("hidden");$("auth-view").classList.remove("hidden");};
 document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListener("click",function(){
