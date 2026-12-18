@@ -378,6 +378,23 @@ export default {
           const rows = await env.DB.prepare("SELECT actor,action,entity_type,entity_id,details,created_at FROM audit_logs ORDER BY created_at DESC LIMIT 300").all();
           return json({ logs: rows.results }, 200, headers);
         }
+        if (path === "/api/admin/backups/create" && request.method === "POST") {
+          const [records, admissions, enquiries, admissionHistory, enquiryHistory, pageViews, auditLogs] = await Promise.all([
+            env.DB.prepare("SELECT * FROM school_records ORDER BY record_type,reference LIMIT 10000").all(),
+            env.DB.prepare("SELECT * FROM admissions ORDER BY created_at DESC LIMIT 5000").all(),
+            env.DB.prepare("SELECT * FROM enquiries ORDER BY created_at DESC LIMIT 5000").all(),
+            env.DB.prepare("SELECT * FROM admission_status_history ORDER BY created_at DESC LIMIT 10000").all(),
+            env.DB.prepare("SELECT * FROM enquiry_status_history ORDER BY created_at DESC LIMIT 10000").all(),
+            env.DB.prepare("SELECT * FROM page_views ORDER BY day DESC LIMIT 10000").all(),
+            env.DB.prepare("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 20000").all()
+          ]);
+          const createdAt = new Date().toISOString();
+          const key = "backups/prosper-shs-manual-" + createdAt.replace(/[:.]/g, "-") + ".json";
+          const backup = { schema: 1, createdAt, records: records.results, admissions: admissions.results, enquiries: enquiries.results, admissionHistory: admissionHistory.results, enquiryHistory: enquiryHistory.results, pageViews: pageViews.results, auditLogs: auditLogs.results };
+          await env.MEDIA.put(key, JSON.stringify(backup), { httpMetadata: { contentType: "application/json", cacheControl: "private, no-store" } });
+          await writeAudit(env, user.username, "backup", "database", key, "Administrator-created backup");
+          return json({ ok: true, key, createdAt }, 201, headers);
+        }
         if (path === "/api/admin/backups" && request.method === "GET") {
           const result = await env.MEDIA.list({ prefix: "backups/", limit: 50 });
           return json({ backups: result.objects.map(object => ({ key: object.key, size: object.size, uploaded: object.uploaded })) }, 200, headers);
