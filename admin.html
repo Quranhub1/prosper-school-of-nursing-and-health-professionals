@@ -204,7 +204,7 @@ function renderSchoolLocation(items){
 $("school-location-form").onsubmit=async function(event){
  event.preventDefault();
  const address=$("school-location-address").value.trim(),description=$("school-location-description").value.trim(),mapUrl=$("school-location-url").value.trim();
- if(mapUrl){try{const parsed=new URL(mapUrl);if(parsed.protocol!=="https:"||!/(^|\\.)google\\.com$|(^|\\.)goo\\.gl$|(^|\\.)maps\\.app$/i.test(parsed.hostname))throw new Error();}catch(error){alert("Use a valid HTTPS Google Maps share link, or leave this field blank.");return;}}
+ if(mapUrl){try{const parsed=new URL(mapUrl);if(parsed.protocol!=="https:"||!(parsed.hostname==="google.com"||parsed.hostname.endsWith(".google.com")||parsed.hostname==="goo.gl"||parsed.hostname==="maps.app"))throw new Error();}catch(error){alert("Use a valid HTTPS Google Maps share link, or leave this field blank.");return;}}
  try{
   const data=await call("/api/admin/content");
   const existing=(data.content||[]).find(x=>x.type==="news"&&x.group_key==="school-location");
