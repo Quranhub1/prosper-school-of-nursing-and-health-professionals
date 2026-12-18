@@ -148,8 +148,14 @@ async function loadContent(){
 }
 function renderSiteImages(items){
   const root=$("site-images-list");
-  root.innerHTML=items.length?items.map(item=>'<article class="item"><div class="item-head">'+(item.image?'<img class="thumb" src="'+esc(imageSrc(item.image))+'" alt="">':'')+'<div class="item-main"><h3>'+esc(item.title)+'</h3><p>Website image placement: '+esc(item.title)+'</p></div></div><div class="actions"><button class="btn danger" data-delete-site-image="'+esc(item.id)+'">Remove image</button></div></article>').join(""):'<div class="empty">No page images uploaded. Add an image above to populate a placement.</div>';
-  root.querySelectorAll("[data-delete-site-image]").forEach(button=>button.onclick=()=>deleteContent(button.dataset.deleteSiteImage));
+  root.innerHTML=items.length?items.map(item=>'<article class="item" data-site-image="'+esc(item.id)+'"><div class="item-head">'+(item.image?'<img class="thumb" src="'+esc(imageSrc(item.image))+'" alt="">':'')+'<div class="item-main"><h3>'+esc(item.title)+'</h3><p>Website image placement: '+esc(item.title)+'</p><div class="field"><label>Replace this image</label><input data-replace-site-image type="file" accept="image/jpeg,image/png,image/webp"></div></div></div><div class="actions"><button class="btn" data-save-site-image>Save replacement</button><button class="btn danger" data-delete-site-image>Remove image</button></div></article>').join(""):'<div class="empty">No page images uploaded. Add an image above to populate a placement.</div>';
+  root.querySelectorAll("[data-save-site-image]").forEach(button=>button.onclick=async function(){
+    const card=button.closest("[data-site-image]"),file=card.querySelector("[data-replace-site-image]").files[0];
+    if(!file){alert("Choose a replacement image first.");return;}
+    try{button.disabled=true;const key=await upload(file);await call("/api/admin/content/"+encodeURIComponent(card.dataset.siteImage),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({media_key:key})});await loadContent();}
+    catch(error){alert(error.message);}finally{button.disabled=false;}
+  });
+  root.querySelectorAll("[data-delete-site-image]").forEach(button=>button.onclick=()=>deleteContent(button.closest("[data-site-image]").dataset.siteImage));
 }
 $("site-image-form").onsubmit=async function(event){
   event.preventDefault();const slot=$("site-image-slot").value,file=$("site-image-file").files[0];
@@ -157,14 +163,20 @@ $("site-image-form").onsubmit=async function(event){
     const rows=(await call("/api/admin/content")).content||[];
     const existing=rows.find(item=>item.type==="news"&&item.group_key==="site-images"&&item.title===slot);
     const key=await upload(file);
-    if(existing)await call("/api/admin/content/"+encodeURIComponent(existing.id),{method:"DELETE"});
-    await addContent("news",slot,"Managed website photograph","",key,"site-images");
+    if(existing)await call("/api/admin/content/"+encodeURIComponent(existing.id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({media_key:key})});
+    else await addContent("news",slot,"Managed website photograph","",key,"site-images");
     event.target.reset();await loadContent();
   }catch(error){alert(error.message);}
 };
 function renderList(id,items,images){
-  $(id).innerHTML=items.length?items.map(item=>'<article class="item"><div class="item-head">'+(images&&item.image?'<img class="thumb" src="'+esc(imageSrc(item.image))+'" alt="">':'')+'<div class="item-main"><h3>'+esc(item.title)+'</h3><p>'+esc(item.body)+(item.url?' · <a href="'+esc(item.url)+'" target="_blank" rel="noopener">Open link</a>':'')+'</p></div></div><div class="actions"><button class="btn danger" data-delete-item="'+esc(item.id)+'">Delete</button></div></article>').join(""):'<div class="empty">No items published yet.</div>';
-  $(id).querySelectorAll("[data-delete-item]").forEach(button=>button.onclick=()=>deleteContent(button.dataset.deleteItem));
+  $(id).innerHTML=items.length?items.map(item=>'<article class="item" data-content-item="'+esc(item.id)+'"><div class="item-head">'+(images&&item.image?'<img class="thumb" src="'+esc(imageSrc(item.image))+'" alt="">':'')+'<div class="item-main"><h3>'+esc(item.title)+'</h3><p>'+esc(item.body)+(item.url?' · <a href="'+esc(item.url)+'" target="_blank" rel="noopener">Open link</a>':'')+'</p>'+(images?'<div class="field"><label>Replace image</label><input data-replace-item-image type="file" accept="image/jpeg,image/png,image/webp"></div>':'')+'</div></div><div class="actions">'+(images?'<button class="btn" data-save-item-image>Save replacement</button>':'')+'<button class="btn danger" data-delete-item>Delete</button></div></article>').join(""):'<div class="empty">No items published yet.</div>';
+  $(id).querySelectorAll("[data-save-item-image]").forEach(button=>button.onclick=async function(){
+    const card=button.closest("[data-content-item]"),file=card.querySelector("[data-replace-item-image]").files[0];
+    if(!file){alert("Choose a replacement image first.");return;}
+    try{button.disabled=true;const key=await upload(file);await call("/api/admin/content/"+encodeURIComponent(card.dataset.contentItem),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({media_key:key})});await loadContent();}
+    catch(error){alert(error.message);}finally{button.disabled=false;}
+  });
+  $(id).querySelectorAll("[data-delete-item]").forEach(button=>button.onclick=()=>deleteContent(button.closest("[data-content-item]").dataset.contentItem));
 }
 $("gallery-form").onsubmit=async function(event){event.preventDefault();try{const key=await upload($("gallery-image").files[0]);await addContent("news",$("gallery-title").value,$("gallery-category").value,"",key,"gallery");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
 $("partner-form").onsubmit=async function(event){event.preventDefault();try{await addContent("partners",$("partner-name").value,$("partner-copy").value,$("partner-url").value,"","home");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
