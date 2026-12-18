@@ -27,13 +27,26 @@ async function init(){
   const gallery=items.filter(x=>x.type==="news"&&x.group_key==="gallery"&&x.image);
   const galleryRoot=document.querySelector(".gallery");
   if(galleryRoot&&gallery.length) galleryRoot.innerHTML=gallery.map(x=>'<div class="tile"><img loading="lazy" src="'+API+esc(x.image)+'" alt="'+esc(x.title)+'"><span>'+esc(x.title)+' <small>'+esc(x.body)+'</small></span></div>').join("");
+  const page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
+  const pageGroups={
+   "index.html":["admissions","campus","student-life","facilities"],
+   "admissions.html":["admissions"],
+   "apply.html":["admissions"],
+   "gallery.html":["campus","student-life","facilities"],
+   "cocurricular.html":["student-life"]
+  };
+  const allowedGroups=pageGroups[page]||[];
   const namedGroups=[...new Set(items.filter(x=>x.type==="slides"&&(x.group_key||"home")!=="home").map(x=>x.group_key))];
   namedGroups.forEach(group=>{
+   if(!allowedGroups.includes(group))return;
    const groupSlides=items.filter(x=>x.type==="slides"&&x.group_key===group&&x.image);
    if(!groupSlides.length)return;
-   const section=document.createElement("section");section.className="section soft";section.dataset.cmsCarousel=group;
+   const section=document.createElement("section");section.className="section soft cms-carousel";section.dataset.cmsCarousel=group;
    const heading=group.replace(/-/g," ").replace(/\b\w/g,m=>m.toUpperCase());
-   section.innerHTML='<div class="container"><div class="heading"><span class="eyebrow">Prosper SHS highlights</span><h2>'+esc(heading)+'</h2></div><div class="cards">'+groupSlides.map(x=>'<article class="card"><div class="card-top"><img loading="lazy" src="'+API+esc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="card-body"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p></div></article>').join("")+'</div></div>';
+   section.innerHTML='<div class="container"><div class="heading cms-carousel-heading"><div><span class="eyebrow">Prosper SHS highlights</span><h2>'+esc(heading)+'</h2></div><div class="cms-carousel-controls"><button type="button" class="cms-carousel-prev" aria-label="Previous '+esc(heading)+' slide">‹</button><button type="button" class="cms-carousel-next" aria-label="Next '+esc(heading)+' slide">›</button></div></div><div class="cms-carousel-track">'+groupSlides.map(x=>'<article class="card"><div class="card-top"><img loading="lazy" src="'+API+esc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="card-body"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p></div></article>').join("")+'</div></div>';
+   const track=section.querySelector(".cms-carousel-track");
+   section.querySelector(".cms-carousel-prev").addEventListener("click",()=>track.scrollBy({left:-Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
+   section.querySelector(".cms-carousel-next").addEventListener("click",()=>track.scrollBy({left:Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
    const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);
   });
   const partners=items.filter(x=>x.type==="partners"), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery");
