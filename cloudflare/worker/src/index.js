@@ -94,6 +94,7 @@ export default {
     try {
       const url = new URL(request.url);
       const path = url.pathname;
+      if (path.startsWith("/api/portal/")) return fail("The Prosper SHS student portal has been deactivated.", 410, headers);
 
       if (path === "/api/health" && request.method === "GET") {
         return json({ ok: true, service: "prosper-shs-api", imageLimitBytes: MAX_IMAGE_BYTES }, 200, headers);
@@ -195,13 +196,12 @@ export default {
           return fail("Enter your full name, a valid email address and a programme.", 400, headers);
         }
         const id = crypto.randomUUID();
-        await env.DB.prepare(
-          "INSERT INTO admissions(id,full_name,email,phone,program,message,status) VALUES(?,?,?,?,?,?,?)"
-        ).bind(id, name, email, phone, program, message, "pending").run();
-        await env.DB.prepare(
-          "INSERT INTO admission_status_history(id,application_id,from_status,to_status,admin_note,changed_by) VALUES(?,?,?,?,?,?)"
-        ).bind(crypto.randomUUID(), id, "", "pending", "Application received", "system").run();
-        return json({ ok: true, reference: "PSH-" + id.slice(0, 8).toUpperCase(), message: "Application enquiry received. The admissions team will review it." }, 201, headers);
+        const reference = "PSH-" + id.slice(0, 8).toUpperCase();
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO admissions(id,full_name,email,phone,program,message,status) VALUES(?,?,?,?,?,?,?)").bind(id, name, email, phone, program, message, "pending"),
+          env.DB.prepare("INSERT INTO admission_status_history(id,application_id,from_status,to_status,admin_note,changed_by) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(), id, "", "pending", "Application received", "system")
+        ]);
+        return json({ ok: true, reference, message: "Application received and delivered to the Prosper SHS admissions queue." }, 201, headers);
       }
 
       if (path === "/api/public/enquiries" && request.method === "POST") {
@@ -268,6 +268,7 @@ export default {
       if (path.startsWith("/api/admin/")) {
         const user = await auth(request, env);
         if (!user) return fail("Administrator sign-in required.", 401, headers);
+        if (path.startsWith("/api/admin/portal-users")) return fail("Portal account management has been deactivated.", 410, headers);
 
         if (path === "/api/admin/overview" && request.method === "GET") {
           const counts = await env.DB.prepare("SELECT record_type,COUNT(*) AS total FROM school_records GROUP BY record_type").all();
