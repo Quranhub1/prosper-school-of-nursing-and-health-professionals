@@ -75,7 +75,17 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 
 <section class="panel" id="panel-partners"><div class="box"><h2>Add partner institution</h2><form id="partner-form" class="grid"><div class="field"><label>Institution name</label><input id="partner-name" maxlength="150" required></div><div class="field"><label>Website (optional)</label><input id="partner-url" type="url" placeholder="https://"></div><div class="field full"><label>Description</label><textarea id="partner-copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Publish partner</button></div></form></div><div class="box"><h2>Published partners</h2><div class="items" id="partners-list"></div></div></section>
 
-<section class="panel" id="panel-news"><div class="box"><h2>Publish news or update</h2><form id="news-form" class="grid"><div class="field full"><label>Headline</label><input id="news-title" maxlength="150" required></div><div class="field"><label>Publication date</label><input id="news-date" type="date" required></div><div class="field"><label>Related link (optional)</label><input id="news-url" type="url" placeholder="https://"></div><div class="field full"><label>Summary</label><textarea id="news-copy" maxlength="1000" required></textarea></div><div class="field full"><button class="btn">Publish update</button></div></form></div><div class="box"><h2>Published news</h2><div class="items" id="news-list"></div></div></section>
+<section class="panel" id="panel-news">
+<div class="box"><h2>2027 Admissions Notice</h2><p class="muted">Publish the official 2027 admissions announcement. It will appear prominently on the public homepage, admissions, application and news pages. Confirm the notice details before publishing.</p>
+<form id="admissions-notice-form" class="grid">
+<div class="field full"><label>Notice headline</label><input id="admissions-notice-title" maxlength="150" value="2027 Admissions — Call for Applications" required></div>
+<div class="field"><label>Publication date</label><input id="admissions-notice-date" type="date" required></div>
+<div class="field"><label>Application link</label><input id="admissions-notice-url" type="url" value="https://quranhub1.github.io/psnms/apply.html" required></div>
+<div class="field full"><label>Official notice</label><textarea id="admissions-notice-copy" maxlength="1000" required>Prosper School of Nursing and Health Professionals invites applications from prospective students seeking admission for the 2027 academic year. Applicants should review the programmes listed on the official Programmes page and submit their application through the online application form. All applications are subject to review and verification by the Admissions Office. Applicants should provide accurate personal and academic information and make supporting documents available when requested. For programme-specific entry requirements, study arrangements, application deadlines and available places, contact the Admissions Office using the official contacts published on this website.</textarea></div>
+<div class="field full"><button class="btn">Publish 2027 admissions notice</button></div>
+</form></div>
+<div class="box"><h2>Manage 2027 admissions notices</h2><p class="muted">Edit the wording, update the application link, hide a notice or remove it.</p><div class="items" id="admissions-notice-list"></div></div>
+<div class="box"><h2>Publish news or update</h2><form id="news-form" class="grid"><div class="field full"><label>Headline</label><input id="news-title" maxlength="150" required></div><div class="field"><label>Publication date</label><input id="news-date" type="date" required></div><div class="field"><label>Related link (optional)</label><input id="news-url" type="url" placeholder="https://"></div><div class="field full"><label>Summary</label><textarea id="news-copy" maxlength="1000" required></textarea></div><div class="field full"><button class="btn">Publish update</button></div></form></div><div class="box"><h2>Published news</h2><div class="items" id="news-list"></div></div></section>
 </div></main></div>
 
 <script>
@@ -143,7 +153,7 @@ async function loadContent(){
     renderList("gallery-list",rows.filter(item=>item.type==="news"&&item.group_key==="gallery"),true);
     renderSiteImages(rows.filter(item=>item.type==="news"&&item.group_key==="site-images"));
     renderList("partners-list",rows.filter(item=>item.type==="partners"),false);
-    renderList("news-list",rows.filter(item=>item.type==="news"&&item.group_key!=="gallery"&&item.group_key!=="site-images"),false);
+    renderAdmissionsNotices(rows.filter(item=>item.type==="news"&&item.group_key==="admissions-2027"));renderList("news-list",rows.filter(item=>item.type==="news"&&item.group_key!=="gallery"&&item.group_key!=="site-images"&&item.group_key!=="admissions-2027"),false);
   }catch(error){$("connection").textContent="API error";console.error(error);alert(error.message);}
 }
 function renderSiteImages(items){
@@ -168,6 +178,20 @@ $("site-image-form").onsubmit=async function(event){
     event.target.reset();await loadContent();
   }catch(error){alert(error.message);}
 };
+function renderAdmissionsNotices(items){
+  const root=$("admissions-notice-list");
+  root.innerHTML=items.length?items.map(item=>{
+    const parts=(item.body||"").split(" — "),date=parts.shift()||"",copy=parts.join(" — ");
+    return '<article class="item" data-admissions-notice="'+esc(item.id)+'"><div class="field"><label>Headline</label><input data-notice-title maxlength="150" value="'+esc(item.title)+'"></div><div class="grid"><div class="field"><label>Publication date</label><input data-notice-date type="date" value="'+esc(date)+'"></div><div class="field"><label>Application link</label><input data-notice-url type="url" value="'+esc(item.url||"")+'"></div></div><div class="field"><label>Notice text</label><textarea data-notice-copy maxlength="1000">'+esc(copy)+'</textarea></div><div class="field"><label>Public visibility</label><select data-notice-published><option value="1" '+(item.published!==0?'selected':'')+'>Published</option><option value="0" '+(item.published===0?'selected':'')+'>Hidden</option></select></div><div class="actions"><button class="btn" data-save-notice>Save notice</button><button class="btn danger" data-delete-notice>Delete notice</button></div></article>';
+  }).join(""):'<div class="empty">No 2027 admissions notice has been published yet.</div>';
+  root.querySelectorAll("[data-save-notice]").forEach(button=>button.onclick=async function(){
+    const card=button.closest("[data-admissions-notice]");
+    const body=card.querySelector("[data-notice-date]").value+" — "+card.querySelector("[data-notice-copy]").value;
+    try{button.disabled=true;await call("/api/admin/content/"+encodeURIComponent(card.dataset.admissionsNotice),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:card.querySelector("[data-notice-title]").value,body:body,url:card.querySelector("[data-notice-url]").value,group_key:"admissions-2027",published:card.querySelector("[data-notice-published]").value==="1"})});await loadContent();}
+    catch(error){alert(error.message);}finally{button.disabled=false;}
+  });
+  root.querySelectorAll("[data-delete-notice]").forEach(button=>button.onclick=()=>deleteContent(button.closest("[data-admissions-notice]").dataset.admissionsNotice));
+}
 function renderList(id,items,images){
   $(id).innerHTML=items.length?items.map(item=>'<article class="item" data-content-item="'+esc(item.id)+'"><div class="item-head">'+(images&&item.image?'<img class="thumb" src="'+esc(imageSrc(item.image))+'" alt="">':'')+'<div class="item-main"><h3>'+esc(item.title)+'</h3><p>'+esc(item.body)+(item.url?' · <a href="'+esc(item.url)+'" target="_blank" rel="noopener">Open link</a>':'')+'</p>'+(images?'<div class="field"><label>Replace image</label><input data-replace-item-image type="file" accept="image/jpeg,image/png,image/webp"></div>':'')+'</div></div><div class="actions">'+(images?'<button class="btn" data-save-item-image>Save replacement</button>':'')+'<button class="btn danger" data-delete-item>Delete</button></div></article>').join(""):'<div class="empty">No items published yet.</div>';
   $(id).querySelectorAll("[data-save-item-image]").forEach(button=>button.onclick=async function(){
@@ -180,6 +204,8 @@ function renderList(id,items,images){
 }
 $("gallery-form").onsubmit=async function(event){event.preventDefault();try{const key=await upload($("gallery-image").files[0]);await addContent("news",$("gallery-title").value,$("gallery-category").value,"",key,"gallery");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
 $("partner-form").onsubmit=async function(event){event.preventDefault();try{await addContent("partners",$("partner-name").value,$("partner-copy").value,$("partner-url").value,"","home");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
+$("admissions-notice-date").value=new Date().toISOString().slice(0,10);
+$("admissions-notice-form").onsubmit=async function(event){event.preventDefault();try{await addContent("news",$("admissions-notice-title").value,$("admissions-notice-date").value+" — "+$("admissions-notice-copy").value,$("admissions-notice-url").value,"","admissions-2027");await loadContent();alert("The 2027 admissions notice has been published.");}catch(error){alert(error.message);}};
 $("news-form").onsubmit=async function(event){event.preventDefault();try{await addContent("news",$("news-title").value,$("news-date").value+" — "+$("news-copy").value,$("news-url").value,"","home");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
 $("refresh-admissions").onclick=loadAdmissions;$("admission-filter").onchange=loadAdmissions;$("refresh-enquiries").onclick=loadEnquiries;$("enquiry-filter").onchange=loadEnquiries;
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&$("panel-admissions").classList.contains("active"))loadAdmissions();});
