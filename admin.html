@@ -231,6 +231,21 @@ document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListene
         setSiteImagePage(key,label);
       });
       imageMenu.appendChild(link);
+      if(key==="elibrary"){
+        const headerLink=document.createElement("button");
+        headerLink.type="button";
+        headerLink.textContent="E-Library page header background";
+        headerLink.dataset.imagePage="elibrary-header";
+        headerLink.style.paddingLeft="24px";
+        headerLink.addEventListener("click",event=>{
+          event.preventDefault();event.stopPropagation();imageButton.click();
+          imageGroup.classList.add("expanded");imageButton.setAttribute("aria-expanded","true");
+          document.querySelectorAll(".nav-submenu button").forEach(item=>item.classList.toggle("active",item===headerLink));
+          setSiteImagePage("elibrary","E-Library images");
+          $("site-image-slot").value="elibrary-hero-background";
+        });
+        imageMenu.appendChild(headerLink);
+      }
     });
   }
 })();
