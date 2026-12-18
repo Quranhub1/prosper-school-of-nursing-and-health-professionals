@@ -36,6 +36,10 @@ The Admin Portal URL can load while the backend is unavailable. If the Admin Por
 
 Do not expose secrets, authentication tokens or private request headers when sharing logs or screenshots. A successful GitHub commit or Pages deployment does not by itself prove that the Worker API is reachable.
 
+## Managed Contact page background
+
+The Contact Us page header background is managed from **Admin Portal → Site Images → Contact page images → Contact page header background**. Upload or replace the photograph there; the public Contact page loads the published image from the Cloudflare CMS automatically. If no image has been uploaded, the header remains on its standard background.
+
 ## Admin Portal capabilities
 
 The Admin Portal supports website content management, admissions notices, school location and map publishing, media uploads, and SEO/analytics tools. It also provides access to the internal school-management functions described in [SCHOOL-MANAGEMENT-GUIDE.md](SCHOOL-MANAGEMENT-GUIDE.md).
