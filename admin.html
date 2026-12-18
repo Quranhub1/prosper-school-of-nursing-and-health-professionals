@@ -18,7 +18,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 .btn{border:0;border-radius:8px;padding:9px 13px;background:var(--wine);color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#f0e7e9;color:var(--wine)}.btn.danger{background:#fff0ef;color:var(--red)}.btn.good{background:var(--green)}.btn:disabled{opacity:.55;cursor:wait}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.items{display:grid;gap:12px}.item{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff}.item-head{display:flex;gap:12px;align-items:flex-start}.thumb{width:130px;height:88px;object-fit:cover;border-radius:7px;background:#eee;flex:none}.item-main{min-width:0;flex:1}.item p{margin:4px 0;color:var(--muted);font-size:13px}.empty{padding:25px;text-align:center;border:1px dashed #cbd0d8;border-radius:10px;color:var(--muted)}
 .notice{background:#fff8e7;border-left:4px solid var(--gold);padding:12px 14px;margin-bottom:16px;border-radius:0 8px 8px 0;font-size:13px}.auth{max-width:470px;margin:8vh auto;padding:25px}.hidden{display:none!important}.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#f0f1f3;font-size:12px;font-weight:700;text-transform:capitalize}.pill.approved{background:#e8f5ed;color:var(--green)}.pill.rejected{background:#fff0ef;color:var(--red)}.pill.verified{background:#eef4ff;color:#244b91}
-.history{margin-top:10px;padding:10px;background:#f7f7f8;border-radius:8px}.history p{margin:5px 0}
+.history{margin-top:10px;padding:10px;background:#f7f7f8;border-radius:8px}.school-map-preview{min-height:230px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f7f7f8}.school-map-preview iframe{display:block;width:100%;height:300px;border:0}.school-map-preview p{padding:0 12px;font-size:12px}.history p{margin:5px 0}
 @media(max-width:800px){.shell{grid-template-columns:1fr;align-items:stretch}.side{position:sticky;top:0;z-index:50;width:100%;height:auto;max-height:42vh;overflow-y:auto;padding:12px}.brand{padding-bottom:10px}.nav{display:flex;overflow:auto;margin-top:10px}.nav button{white-space:nowrap;flex:none}.content{padding:15px}.top{padding:12px 15px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.item-head{flex-direction:column}.thumb{width:100%;height:160px}.top{align-items:flex-start;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
@@ -77,13 +77,17 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 <section class="panel" id="panel-partners"><div class="box"><h2>Add partner institution</h2><form id="partner-form" class="grid"><div class="field"><label>Institution name</label><input id="partner-name" maxlength="150" required></div><div class="field"><label>Website (optional)</label><input id="partner-url" type="url" placeholder="https://"></div><div class="field full"><label>Description</label><textarea id="partner-copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Publish partner</button></div></form></div><div class="box"><h2>Published partners</h2><div class="items" id="partners-list"></div></div></section>
 
 <section class="panel" id="panel-location">
-<div class="box"><h2>School address and Google Maps</h2>
-<p class="muted">Set the school's verified physical address here. The public Contact page will show the address, an interactive Google Map and a directions link. Nothing is shown publicly until you save and publish a location.</p>
+<div class="box"><h2>Set the school's exact Google Maps pin</h2>
+<p class="muted">Search for the school in Google Maps, place or select the exact pin, then copy its coordinates or share link below. The map remains private until an administrator checks the pin and explicitly verifies it.</p>
+<div class="actions"><a class="btn secondary" id="school-open-maps" href="https://www.google.com/maps" target="_blank" rel="noopener">Open Google Maps ↗</a></div>
 <form id="school-location-form" class="grid">
-<div class="field full"><label for="school-location-address">Official physical address / location</label><input id="school-location-address" maxlength="150" placeholder="Enter the verified school address, district and town" required></div>
-<div class="field full"><label for="school-location-description">Location details (optional)</label><textarea id="school-location-description" maxlength="1000" placeholder="Nearby landmark, directions or visitor information"></textarea></div>
-<div class="field full"><label for="school-location-url">Google Maps link (optional)</label><input id="school-location-url" type="url" placeholder="https://maps.google.com/..."><small class="muted">Paste the school's Google Maps share link if available. If left blank, a directions link is generated from the address.</small></div>
-<div class="field full"><button class="btn">Save and publish school location</button></div>
+<div class="field full"><label for="school-location-address">Official school name and physical address</label><input id="school-location-address" maxlength="150" placeholder="School name, district, town and address" required></div>
+<div class="field full"><label for="school-location-url">Google Maps pin/share link</label><input id="school-location-url" type="url" placeholder="Paste the Google Maps pin or share URL"><small class="muted">A link containing coordinates can fill the latitude and longitude automatically. Short links may not expose coordinates; in that case, enter them manually.</small></div>
+<div class="field"><label for="school-location-lat">Latitude</label><input id="school-location-lat" type="number" step="any" min="-90" max="90" placeholder="e.g. 0.123456" required></div>
+<div class="field"><label for="school-location-lng">Longitude</label><input id="school-location-lng" type="number" step="any" min="-180" max="180" placeholder="e.g. 32.123456" required></div>
+<div class="field full"><label for="school-location-description">Landmarks / visitor directions (optional)</label><textarea id="school-location-description" maxlength="1000" placeholder="Nearby landmark, directions or visitor information"></textarea></div>
+<div class="field full"><div id="school-map-preview" class="school-map-preview"><div class="empty">Enter coordinates to preview the exact pin.</div></div></div>
+<div class="field full"><div class="actions"><button class="btn" type="submit">Save location for verification</button><button class="btn secondary" type="button" id="school-preview-pin">Preview pin</button></div><small class="muted">Saving does not publish the location. Use the verification action below after checking the pin.</small></div>
 </form></div>
 <div class="box"><h2>Current public location</h2><div class="items" id="school-location-current"></div></div>
 </section>
@@ -191,26 +195,45 @@ $("site-image-form").onsubmit=async function(event){
     event.target.reset();await loadContent();
   }catch(error){alert(error.message);}
 };
+function getSchoolPinFromUrl(value){
+ try{const u=new URL(value);if(u.protocol!=="https:"||!(u.hostname==="google.com"||u.hostname.endsWith(".google.com")||u.hostname==="goo.gl"||u.hostname==="maps.app"||u.hostname.endsWith(".app.goo.gl")))return null;
+ const text=value,patterns=[/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,/[-?&](?:q|query|ll)=(-?\d+(?:\.\d+)?)(?:%2C|,)(-?\d+(?:\.\d+)?)/i];
+ for(const re of patterns){const m=text.match(re);if(m)return {lat:Number(m[1]),lng:Number(m[2])};}
+ }catch(e){}return null;
+}
+function schoolPinValues(){const lat=Number($("school-location-lat").value),lng=Number($("school-location-lng").value);return Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180?{lat,lng}:null;}
+function previewSchoolPin(){
+ const pin=schoolPinValues(),root=$("school-map-preview");
+ if(!pin){root.innerHTML='<div class="empty">Enter valid latitude and longitude to preview the exact pin.</div>';return;}
+ const q=encodeURIComponent(pin.lat+","+pin.lng);
+ root.innerHTML='<iframe title="Google Maps school pin preview" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q='+q+'&output=embed" allowfullscreen></iframe><p class="muted">Pin coordinates: '+pin.lat+', '+pin.lng+'</p>';
+}
+$("school-location-url").addEventListener("change",function(){const pin=getSchoolPinFromUrl(this.value.trim());if(pin){$("school-location-lat").value=pin.lat;$("school-location-lng").value=pin.lng;previewSchoolPin();}});
+$("school-location-lat").addEventListener("change",previewSchoolPin);$("school-location-lng").addEventListener("change",previewSchoolPin);
+$("school-preview-pin").onclick=previewSchoolPin;
 function renderSchoolLocation(items){
- const root=$("school-location-current"),item=items.find(x=>x.published!==0)||items[0];
- if(!item){root.innerHTML='<div class="empty">No school location has been published. Enter the verified address above.</div>';return;}
- $("school-location-address").value=item.title||"";
- $("school-location-description").value=item.body||"";
- $("school-location-url").value=item.url||"";
- root.innerHTML='<article class="item"><h3>'+esc(item.title)+'</h3><p>'+esc(item.body||"")+'</p><p><b>Visibility:</b> '+(item.published!==0?'Published':'Hidden')+'</p><div class="actions"><button class="btn" id="hide-school-location">'+(item.published!==0?'Hide from public site':'Publish on public site')+'</button><button class="btn danger" id="delete-school-location">Delete location</button></div></article>';
- $("hide-school-location").onclick=async function(){try{await call("/api/admin/content/"+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({published:item.published===0})});await loadContent();}catch(error){alert(error.message);}};
+ const root=$("school-location-current"),item=items[0];
+ if(!item){root.innerHTML='<div class="empty">No school location has been configured yet.</div>';return;}
+ const pin=getSchoolPinFromUrl(item.url||"");
+ $("school-location-address").value=item.title||"";$("school-location-description").value=item.body||"";$("school-location-url").value=item.url||"";
+ if(pin){$("school-location-lat").value=pin.lat;$("school-location-lng").value=pin.lng;previewSchoolPin();}
+ const verified=item.published!==0;
+ root.innerHTML='<article class="item"><h3>'+esc(item.title)+'</h3><p>'+esc(item.body||"")+'</p><p><b>Coordinates:</b> '+(pin?pin.lat+', '+pin.lng:'Not detected in saved link')+'</p><p><b>Verification:</b> '+(verified?'<span class="pill approved">Verified and published</span>':'<span class="pill">Awaiting verification</span>')+'</p><div class="actions">'+(verified?'<button class="btn secondary" id="hide-school-location">Unpublish location</button>':'<button class="btn good" id="verify-school-location" '+(!pin?'disabled':'')+'>Verify pin and publish</button>')+'<button class="btn danger" id="delete-school-location">Delete location</button></div></article>';
+ const verify=$("verify-school-location");if(verify)verify.onclick=async()=>{if(!confirm("Confirm that the Google Maps pin is the school's correct physical location?"))return;try{await call("/api/admin/content/"+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({published:true})});await loadContent();alert("School location verified and published.");}catch(error){alert(error.message);}};
+ const hide=$("hide-school-location");if(hide)hide.onclick=async()=>{try{await call("/api/admin/content/"+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({published:false})});await loadContent();}catch(error){alert(error.message);}};
  $("delete-school-location").onclick=()=>deleteContent(item.id);
 }
 $("school-location-form").onsubmit=async function(event){
  event.preventDefault();
- const address=$("school-location-address").value.trim(),description=$("school-location-description").value.trim(),mapUrl=$("school-location-url").value.trim();
- if(mapUrl){try{const parsed=new URL(mapUrl);if(parsed.protocol!=="https:"||!(parsed.hostname==="google.com"||parsed.hostname.endsWith(".google.com")||parsed.hostname==="goo.gl"||parsed.hostname==="maps.app"))throw new Error();}catch(error){alert("Use a valid HTTPS Google Maps share link, or leave this field blank.");return;}}
+ const address=$("school-location-address").value.trim(),description=$("school-location-description").value.trim(),shareUrl=$("school-location-url").value.trim(),pin=schoolPinValues();
+ if(!pin){alert("Enter valid latitude and longitude for the exact school pin.");return;}
+ if(shareUrl){try{const parsed=new URL(shareUrl);if(parsed.protocol!=="https:"||!(parsed.hostname==="google.com"||parsed.hostname.endsWith(".google.com")||parsed.hostname==="goo.gl"||parsed.hostname==="maps.app"||parsed.hostname.endsWith(".app.goo.gl")))throw new Error();}catch(error){alert("Use a valid HTTPS Google Maps link.");return;}}
+ const mapUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(pin.lat+","+pin.lng);
  try{
-  const data=await call("/api/admin/content");
-  const existing=(data.content||[]).find(x=>x.type==="news"&&x.group_key==="school-location");
-  if(existing)await call("/api/admin/content/"+encodeURIComponent(existing.id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:address,body:description,url:mapUrl,group_key:"school-location",published:true})});
-  else await addContent("news",address,description,mapUrl,"","school-location");
-  event.target.reset();await loadContent();alert("School location saved and published.");
+  const data=await call("/api/admin/content");const existing=(data.content||[]).find(x=>x.type==="news"&&x.group_key==="school-location");
+  if(existing)await call("/api/admin/content/"+encodeURIComponent(existing.id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:address,body:description,url:mapUrl,group_key:"school-location",published:false})});
+  else await call("/api/admin/content",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"news",title:address,body:description,url:mapUrl,media_key:"",group_key:"school-location",published:false})});
+  await loadContent();alert("Location saved privately. Review the pin, then select Verify pin and publish.");
  }catch(error){alert(error.message);}
 };
 function renderAdmissionsNotices(items){
