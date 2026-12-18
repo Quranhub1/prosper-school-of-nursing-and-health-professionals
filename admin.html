@@ -46,6 +46,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 <button data-panel="carousel-facilities">Facilities carousel</button>
 <button data-panel="gallery">Gallery</button>
 <button data-panel="admissions">Applications</button>
+<button data-panel="enquiries">General enquiries</button>
 <button data-panel="partners">Partners</button>
 <button data-panel="news">News & updates</button>
 </nav><p style="font-size:12px;color:#e8c9ce;margin-top:24px">Content is stored in Cloudflare D1. Uploaded media is stored in Cloudflare R2.</p></aside>
@@ -67,6 +68,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 
 <section class="panel" id="panel-gallery"><div class="box"><h2>Add gallery photograph</h2><form id="gallery-form" class="grid"><div class="field full"><label>Image</label><input id="gallery-image" type="file" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Caption</label><input id="gallery-title" maxlength="150" required></div><div class="field"><label>Category</label><select id="gallery-category"><option>Campus and facilities</option><option>Classroom learning</option><option>Skills practice</option><option>Student life</option><option>Community outreach</option><option>Events and graduation</option></select></div><div class="field full"><button class="btn">Upload gallery image</button></div></form></div><div class="box"><h2>Published gallery images</h2><div class="items" id="gallery-list"></div></div></section>
 
+<section class="panel" id="panel-enquiries"><div class="box"><h2>General enquiries</h2><p class="muted">Website contact form messages are saved privately in Cloudflare D1 for authorised staff to review.</p><div class="actions"><button class="btn secondary" id="refresh-enquiries">Refresh enquiries</button><select id="enquiry-filter"><option value="all">All enquiries</option><option value="pending">Pending</option><option value="reviewed">Reviewed</option><option value="responded">Responded</option><option value="closed">Closed</option></select></div><div class="items" id="enquiries-list" style="margin-top:15px"></div></div></section>
 <section class="panel" id="panel-admissions"><div class="box"><h2>Admissions applications</h2><p class="muted">Review submissions, verify applicant details, and record official decisions. Applicant data is visible only to signed-in administrators.</p><div class="actions"><button class="btn secondary" id="refresh-admissions">Refresh applications</button><select id="admission-filter" style="max-width:210px"><option value="all">All applications</option><option value="pending">Pending</option><option value="verified">Verified</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div><div class="items" id="admissions-list" style="margin-top:15px"></div></div></section>
 
 <section class="panel" id="panel-partners"><div class="box"><h2>Add partner institution</h2><form id="partner-form" class="grid"><div class="field"><label>Institution name</label><input id="partner-name" maxlength="150" required></div><div class="field"><label>Website (optional)</label><input id="partner-url" type="url" placeholder="https://"></div><div class="field full"><label>Description</label><textarea id="partner-copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Publish partner</button></div></form></div><div class="box"><h2>Published partners</h2><div class="items" id="partners-list"></div></div></section>
@@ -98,6 +100,7 @@ document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListene
   document.querySelectorAll(".panel").forEach(panel=>panel.classList.toggle("active",panel.id==="panel-"+button.dataset.panel));
   $("page-title").textContent=button.textContent.trim();
   if(button.dataset.panel==="admissions")loadAdmissions();
+  if(button.dataset.panel==="enquiries")loadEnquiries();
 }));
 async function upload(file){
   if(!file)throw new Error("Choose an image.");
@@ -145,7 +148,18 @@ function renderList(id,items,images){
 $("gallery-form").onsubmit=async function(event){event.preventDefault();try{const key=await upload($("gallery-image").files[0]);await addContent("news",$("gallery-title").value,$("gallery-category").value,"",key,"gallery");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
 $("partner-form").onsubmit=async function(event){event.preventDefault();try{await addContent("partners",$("partner-name").value,$("partner-copy").value,$("partner-url").value,"","home");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
 $("news-form").onsubmit=async function(event){event.preventDefault();try{await addContent("news",$("news-title").value,$("news-date").value+" — "+$("news-copy").value,$("news-url").value,"","home");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
-$("refresh-admissions").onclick=loadAdmissions;$("admission-filter").onchange=loadAdmissions;
+$("refresh-admissions").onclick=loadAdmissions;$("admission-filter").onchange=loadAdmissions;$("refresh-enquiries").onclick=loadEnquiries;$("enquiry-filter").onchange=loadEnquiries;
+async function loadEnquiries(){
+ const root=$("enquiries-list");root.innerHTML='<div class="empty">Loading enquiries…</div>';
+ try{
+  const data=await call("/api/admin/enquiries");const filter=$("enquiry-filter").value;
+  const rows=(data.enquiries||[]).filter(item=>filter==="all"||item.status===filter);
+  root.innerHTML=rows.length?rows.map(item=>'<article class="item" data-enquiry="'+esc(item.id)+'"><div class="item-head"><div class="item-main"><h3>'+esc(item.full_name)+' <span class="pill">'+esc(item.status)+'</span></h3><p><b>Reference:</b> ENQ-'+esc(item.id.slice(0,8).toUpperCase())+' · <b>Subject:</b> '+esc(item.subject||"General enquiry")+'</p><p><b>Email:</b> '+esc(item.email)+' · <b>Telephone:</b> '+esc(item.phone)+'</p><p><b>Received:</b> '+esc(item.created_at)+' · <b>Updated:</b> '+esc(item.updated_at)+'</p><p>'+esc(item.message)+'</p><div class="field"><label>Internal administrative note</label><textarea data-note>'+esc(item.admin_note)+'</textarea></div><div class="actions"><button class="btn secondary" data-enquiry-status="pending">Pending</button><button class="btn secondary" data-enquiry-status="reviewed">Reviewed</button><button class="btn good" data-enquiry-status="responded">Responded</button><button class="btn danger" data-enquiry-status="closed">Close</button><button class="btn secondary" data-enquiry-history>History</button></div><div class="history hidden" data-history-panel></div></div></div></article>').join(""):'<div class="empty">No enquiries match this filter.</div>';
+  root.querySelectorAll("[data-enquiry-status]").forEach(button=>button.onclick=async function(){const card=button.closest("[data-enquiry]");try{button.disabled=true;await call("/api/admin/enquiries/"+encodeURIComponent(card.dataset.enquiry),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:button.dataset.enquiryStatus,admin_note:card.querySelector("[data-note]").value})});await loadEnquiries();}catch(error){alert(error.message);}finally{button.disabled=false;}});
+  root.querySelectorAll("[data-enquiry-history]").forEach(button=>button.onclick=async function(){const card=button.closest("[data-enquiry]"),panel=card.querySelector("[data-history-panel]");if(!panel.classList.contains("hidden")){panel.classList.add("hidden");return;}try{const history=await call("/api/admin/enquiries/"+encodeURIComponent(card.dataset.enquiry)+"/history");panel.innerHTML=(history.history||[]).map(entry=>'<p><b>'+esc(entry.from_status||"new")+' → '+esc(entry.to_status)+'</b> · '+esc(entry.created_at)+'<br>'+esc(entry.admin_note)+' <small>by '+esc(entry.changed_by)+'</small></p>').join("")||'<p>No status history.</p>';panel.classList.remove("hidden");}catch(error){panel.textContent=error.message;panel.classList.remove("hidden");}});
+ }catch(error){root.innerHTML='<div class="empty">Unable to load enquiries: '+esc(error.message)+'</div>';}
+}
+
 async function loadAdmissions(){
   const root=$("admissions-list");root.innerHTML='<div class="empty">Loading applications…</div>';
   try{
