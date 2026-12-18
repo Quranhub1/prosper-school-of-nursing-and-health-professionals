@@ -11,7 +11,7 @@ The new migration is `0004_school_management.sql`. It adds school records, stude
 1. Sign in to the existing administration portal at `admin.html`.
 2. Select **School management** to open `management.html`.
 3. Use the existing administrator username and password. The management page uses the same Worker authentication service.
-4. Create student and staff profiles before creating their portal accounts.
+4. Create student and staff profiles for internal school administration. No student portal accounts are issued.
 
 ## Student and staff records
 
@@ -51,7 +51,7 @@ A scheduled Worker task creates a JSON data snapshot daily at 02:00 UTC in the e
 ## Important operational limits
 
 - Fee records are for internal administrative tracking only. No online payment, mobile-money checkout, card gateway or payment collection is provided.
-- Notifications are published in the website and portal; automatic SMS, email and WhatsApp delivery is not configured.
+- Notices are published on the public website; automatic SMS, email and WhatsApp delivery is not configured.
 - Student portal access is disabled. Administrator access remains available.
 - The school must verify programme structures, fee schedules, grading rules, placement partners, staff publication permissions and retention policies before entering live records.
 
