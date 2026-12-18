@@ -50,6 +50,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 <button data-panel="enquiries">General enquiries</button>
 <button data-panel="partners">Partners</button>
 <button data-panel="news">News & updates</button>
+<button data-panel="location">School location & map</button>
 </nav><p style="font-size:12px;color:#e8c9ce;margin-top:24px">Content is stored in Cloudflare D1. Uploaded media is stored in Cloudflare R2.</p></aside>
 <main class="main">
 <header class="top"><b>Website and admissions management</b><div class="actions"><span class="status" id="connection">Connected</span><a class="btn secondary" href="management.html">School management</a><button class="btn secondary" id="logout">Sign out</button></div></header>
@@ -75,6 +76,17 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 
 <section class="panel" id="panel-partners"><div class="box"><h2>Add partner institution</h2><form id="partner-form" class="grid"><div class="field"><label>Institution name</label><input id="partner-name" maxlength="150" required></div><div class="field"><label>Website (optional)</label><input id="partner-url" type="url" placeholder="https://"></div><div class="field full"><label>Description</label><textarea id="partner-copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Publish partner</button></div></form></div><div class="box"><h2>Published partners</h2><div class="items" id="partners-list"></div></div></section>
 
+<section class="panel" id="panel-location">
+<div class="box"><h2>School address and Google Maps</h2>
+<p class="muted">Set the school's verified physical address here. The public Contact page will show the address, an interactive Google Map and a directions link. Nothing is shown publicly until you save and publish a location.</p>
+<form id="school-location-form" class="grid">
+<div class="field full"><label for="school-location-address">Official physical address / location</label><input id="school-location-address" maxlength="150" placeholder="Enter the verified school address, district and town" required></div>
+<div class="field full"><label for="school-location-description">Location details (optional)</label><textarea id="school-location-description" maxlength="1000" placeholder="Nearby landmark, directions or visitor information"></textarea></div>
+<div class="field full"><label for="school-location-url">Google Maps link (optional)</label><input id="school-location-url" type="url" placeholder="https://maps.google.com/..."><small class="muted">Paste the school's Google Maps share link if available. If left blank, a directions link is generated from the address.</small></div>
+<div class="field full"><button class="btn">Save and publish school location</button></div>
+</form></div>
+<div class="box"><h2>Current public location</h2><div class="items" id="school-location-current"></div></div>
+</section>
 <section class="panel" id="panel-news">
 <div class="box"><h2>2027 Admissions Notice</h2><p class="muted">Publish the official 2027 admissions announcement. It will appear prominently on the public homepage, admissions, application and news pages. Confirm the notice details before publishing.</p>
 <form id="admissions-notice-form" class="grid">
@@ -115,6 +127,7 @@ document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListene
   $("page-title").textContent=button.textContent.trim();
   if(button.dataset.panel==="admissions")loadAdmissions();
   if(button.dataset.panel==="enquiries")loadEnquiries();
+  if(button.dataset.panel==="location")loadContent();
 }));
 async function upload(file){
   if(!file)throw new Error("Choose an image.");
@@ -153,7 +166,7 @@ async function loadContent(){
     renderList("gallery-list",rows.filter(item=>item.type==="news"&&item.group_key==="gallery"),true);
     renderSiteImages(rows.filter(item=>item.type==="news"&&item.group_key==="site-images"));
     renderList("partners-list",rows.filter(item=>item.type==="partners"),false);
-    renderAdmissionsNotices(rows.filter(item=>item.type==="news"&&item.group_key==="admissions-2027"));renderList("news-list",rows.filter(item=>item.type==="news"&&item.group_key!=="gallery"&&item.group_key!=="site-images"&&item.group_key!=="admissions-2027"),false);
+    renderAdmissionsNotices(rows.filter(item=>item.type==="news"&&item.group_key==="admissions-2027"));renderSchoolLocation(rows.filter(item=>item.type==="news"&&item.group_key==="school-location"));renderList("news-list",rows.filter(item=>item.type==="news"&&item.group_key!=="gallery"&&item.group_key!=="site-images"&&item.group_key!=="admissions-2027"&&item.group_key!=="school-location"),false);
   }catch(error){$("connection").textContent="API error";console.error(error);alert(error.message);}
 }
 function renderSiteImages(items){
@@ -177,6 +190,28 @@ $("site-image-form").onsubmit=async function(event){
     else await addContent("news",slot,"Managed website photograph","",key,"site-images");
     event.target.reset();await loadContent();
   }catch(error){alert(error.message);}
+};
+function renderSchoolLocation(items){
+ const root=$("school-location-current"),item=items.find(x=>x.published!==0)||items[0];
+ if(!item){root.innerHTML='<div class="empty">No school location has been published. Enter the verified address above.</div>';return;}
+ $("school-location-address").value=item.title||"";
+ $("school-location-description").value=item.body||"";
+ $("school-location-url").value=item.url||"";
+ root.innerHTML='<article class="item"><h3>'+esc(item.title)+'</h3><p>'+esc(item.body||"")+'</p><p><b>Visibility:</b> '+(item.published!==0?'Published':'Hidden')+'</p><div class="actions"><button class="btn" id="hide-school-location">'+(item.published!==0?'Hide from public site':'Publish on public site')+'</button><button class="btn danger" id="delete-school-location">Delete location</button></div></article>';
+ $("hide-school-location").onclick=async function(){try{await call("/api/admin/content/"+encodeURIComponent(item.id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({published:item.published===0})});await loadContent();}catch(error){alert(error.message);}};
+ $("delete-school-location").onclick=()=>deleteContent(item.id);
+}
+$("school-location-form").onsubmit=async function(event){
+ event.preventDefault();
+ const address=$("school-location-address").value.trim(),description=$("school-location-description").value.trim(),mapUrl=$("school-location-url").value.trim();
+ if(mapUrl){try{const parsed=new URL(mapUrl);if(parsed.protocol!=="https:"||!/(^|\\.)google\\.com$|(^|\\.)goo\\.gl$|(^|\\.)maps\\.app$/i.test(parsed.hostname))throw new Error();}catch(error){alert("Use a valid HTTPS Google Maps share link, or leave this field blank.");return;}}
+ try{
+  const data=await call("/api/admin/content");
+  const existing=(data.content||[]).find(x=>x.type==="news"&&x.group_key==="school-location");
+  if(existing)await call("/api/admin/content/"+encodeURIComponent(existing.id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:address,body:description,url:mapUrl,group_key:"school-location",published:true})});
+  else await addContent("news",address,description,mapUrl,"","school-location");
+  event.target.reset();await loadContent();alert("School location saved and published.");
+ }catch(error){alert(error.message);}
 };
 function renderAdmissionsNotices(items){
   const root=$("admissions-notice-list");
