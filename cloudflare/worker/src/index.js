@@ -4,7 +4,7 @@ const TYPES = new Set(["slides", "partners", "news"]);\nconst ADMISSION_STATUSES
 const cors = (request, env) => {
   const origin = request.headers.get("Origin") || "";
   const allowed = (env.ALLOWED_ORIGINS || "https://quranhub1.github.io").split(",").map(x => x.trim());
-  const headers = { "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,Authorization,X-Setup-Token", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
+  const headers = { "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,Authorization,X-Setup-Token", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
   if (allowed.includes(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return headers;
 };
