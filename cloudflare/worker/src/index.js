@@ -132,7 +132,7 @@ export default {
         if (!portalUser) return fail("Portal sign-in required.", 401, headers);
         const type = portalUser.role === "student" ? "students" : "staff";
         const profile = await env.DB.prepare("SELECT id,title,reference,status,payload_json FROM school_records WHERE record_type=? AND reference=? LIMIT 1").bind(type, portalUser.linked_reference).first();
-        const rows = await env.DB.prepare("SELECT id,record_type,title,reference,status,payload_json,created_at,updated_at FROM school_records WHERE owner_id=? AND record_type<>? ORDER BY updated_at DESC LIMIT 300").bind(portalUser.linked_reference, type).all();
+        const rows = await env.DB.prepare("SELECT id,record_type,title,reference,status,payload_json,created_at,updated_at FROM school_records WHERE (owner_id=? OR (record_type='notifications' AND status='published')) AND record_type<>? ORDER BY updated_at DESC LIMIT 300").bind(portalUser.linked_reference, type).all();
         return json({ user: { username: portalUser.username, role: portalUser.role }, profile: profile ? { ...profile, details: JSON.parse(profile.payload_json || "{}"), payload_json: undefined } : null, records: rows.results.map(row => ({ ...row, details: JSON.parse(row.payload_json || "{}"), payload_json: undefined })) }, 200, headers);
       }
       if (path === "/api/portal/password" && request.method === "POST") {
@@ -303,8 +303,8 @@ export default {
         const portalUserMatch = path.match(/^\/api\/admin\/portal-users\/([a-zA-Z0-9-]+)$/);
         if (portalUserMatch && request.method === "PATCH") {
           const body = await request.json().catch(() => null);
-          const active = body?.active === false ? 0 : 1;
-          const row = await env.DB.prepare("SELECT id,username FROM portal_users WHERE id=?").bind(portalUserMatch[1]).first();
+          const row = await env.DB.prepare("SELECT id,username,active FROM portal_users WHERE id=?").bind(portalUserMatch[1]).first();
+          const active = body?.active === undefined ? row?.active : (body.active === false ? 0 : 1);
           if (!row) return fail("Portal account not found.", 404, headers);
           if (body?.password) {
             const password = String(body.password);
