@@ -315,7 +315,7 @@ export default {
           return json({ ok: true }, 200, headers);
         }
         if (schoolRecordMatch && request.method === "DELETE") {
-          const current = await env.DB.prepare("SELECT record_type,title FROM school_records WHERE id=?").bind(schoolRecordMatch[1]).first();
+          const current = await env.DB.prepare("SELECT record_type,title,reference FROM school_records WHERE id=?").bind(schoolRecordMatch[1]).first();
           if (!current) return fail("Record not found.", 404, headers);
           if (["students","staff"].includes(current.record_type)) {
             const role = current.record_type === "students" ? "student" : "staff";
