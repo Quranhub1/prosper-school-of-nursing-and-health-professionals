@@ -84,7 +84,7 @@ const API="https://prosper-shs-api.kaigwaakram123.workers.dev";
 let token="";
 const $=id=>document.getElementById(id);
 const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const imageSrc=image=>image&&image.startsWith("/")?image:API+image;
+const imageSrc=image=>{if(!image)return "";if(/^https?:\/\//i.test(image))return image;if(image.startsWith("/api/media/"))return API+image;return new URL(image.replace(/^\/+/, ""),new URL("./",document.baseURI)).href;}
 async function call(path,options){
   options=options||{};const headers=Object.assign({},options.headers||{});
   if(token)headers.Authorization="Bearer "+token;
