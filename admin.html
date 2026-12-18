@@ -58,7 +58,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 <header class="top"><b>Website and admissions management</b><div class="actions"><span class="status" id="connection">Connected</span><a class="btn secondary" href="management.html">School management</a><button class="btn secondary" id="logout">Sign out</button></div></header>
 <div class="content">
 <div class="intro"><h1 id="page-title">Homepage carousel</h1><div class="muted">Manage published content and applicant processing from this portal.</div></div>
-<div class="notice"><b>Media uploads:</b> JPEG, PNG and WebP up to 15 MB. Images are resized and converted to WebP before upload; the optimised file must be 4 MB or smaller. Only upload images approved for publication by Prosper SHS.</div>
+<div class="notice"><b>Media uploads:</b> JPEG, PNG and WebP up to 15 MB. Original files up to 4 MB are uploaded unchanged to preserve their full resolution and quality. Larger images are converted to high-quality WebP and resized only when needed to meet the 4 MB storage limit. Only upload images approved for publication by Prosper SHS.</div>
 
 <section class="panel active" id="panel-carousel-home" data-carousel-panel="home"><div class="box"><h2>Homepage hero carousel</h2><p class="muted">Add, edit, reorder, publish or remove homepage hero slides.</p><form class="grid" data-carousel-form="home"><div class="field full"><label>Slide image</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Heading</label><input name="title" maxlength="150" required></div><div class="field"><label>Eyebrow / small heading</label><input name="kicker" maxlength="150"></div><div class="field full"><label>Description</label><textarea name="copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Add homepage slide</button></div></form></div><div class="box"><h2>Homepage slides</h2><div class="items" id="carousel-list-home"></div></div></section>
 
@@ -253,12 +253,13 @@ async function optimizeImage(file){
   if(!file)throw new Error("Choose an image.");
   if(file.size>15*1024*1024)throw new Error("Original image exceeds the 15 MB limit.");
   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use JPEG, PNG or WebP.");
+  if(file.size<=4*1024*1024)return file;
   if(!("createImageBitmap" in window))throw new Error("This browser cannot optimise images. Use a recent version of Chrome, Edge or Firefox.");
   const bitmap=await createImageBitmap(file);
   try{
     if(bitmap.width*bitmap.height>40000000)throw new Error("Image dimensions are too large to process safely.");
     const originalName=file.name.replace(/\.[^.]+$/,"")||"prosper-image";
-    const maxSizes=[1920,1600,1280],qualities=[0.82,0.72,0.62];
+    const maxSizes=[3000,2560,2200,1920],qualities=[0.94,0.90,0.86,0.82,0.78];
     for(const maxSize of maxSizes){
       const scale=Math.min(1,maxSize/Math.max(bitmap.width,bitmap.height));
       const canvas=document.createElement("canvas");
@@ -266,6 +267,8 @@ async function optimizeImage(file){
       canvas.height=Math.max(1,Math.round(bitmap.height*scale));
       const context=canvas.getContext("2d",{alpha:true});
       if(!context)throw new Error("Image optimisation is unavailable in this browser.");
+      context.imageSmoothingEnabled=true;
+      context.imageSmoothingQuality="high";
       context.drawImage(bitmap,0,0,canvas.width,canvas.height);
       for(const quality of qualities){
         const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
@@ -275,12 +278,12 @@ async function optimizeImage(file){
         }
       }
     }
-    throw new Error("This image is still larger than 4 MB after optimisation. Choose a smaller image.");
+    throw new Error("This image is still larger than 4 MB after high-quality optimisation. Choose a smaller image.");
   }finally{bitmap.close();}
 }
 async function upload(file){
   const optimized=await optimizeImage(file);
-  const data=await call("/api/admin/media",{method:"POST",headers:{"Content-Type":"image/webp"},body:optimized});
+  const data=await call("/api/admin/media",{method:"POST",headers:{"Content-Type":optimized.type},body:optimized});
   return data.key;
 }
 async function addContent(type,title,body,url,mediaKey,groupKey){
