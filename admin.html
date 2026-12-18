@@ -141,7 +141,7 @@ async function loadContent(){
     renderList("gallery-list",rows.filter(item=>item.type==="news"&&item.group_key==="gallery"),true);
     renderSiteImages(rows.filter(item=>item.type==="news"&&item.group_key==="site-images"));
     renderList("partners-list",rows.filter(item=>item.type==="partners"),false);
-    renderList("news-list",rows.filter(item=>item.type==="news"&&item.group_key!=="gallery"),false);
+    renderList("news-list",rows.filter(item=>item.type==="news"&&item.group_key!=="gallery"&&item.group_key!=="site-images"),false);
   }catch(error){$("connection").textContent="API error";console.error(error);alert(error.message);}
 }
 function renderSiteImages(items){
