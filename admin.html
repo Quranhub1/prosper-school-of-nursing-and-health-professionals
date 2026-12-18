@@ -44,6 +44,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 <button data-panel="carousel-campus">Campus carousel</button>
 <button data-panel="carousel-student-life">Student life carousel</button>
 <button data-panel="carousel-facilities">Facilities carousel</button>
+<button data-panel="site-images">Site images</button>
 <button data-panel="gallery">Gallery</button>
 <button data-panel="admissions">Applications</button>
 <button data-panel="enquiries">General enquiries</button>
@@ -66,6 +67,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 
 <section class="panel" id="panel-carousel-facilities" data-carousel-panel="facilities"><div class="box"><h2>Facilities carousel</h2><p class="muted">Manage laboratories, library, classrooms and other approved facilities.</p><form class="grid" data-carousel-form="facilities"><div class="field full"><label>Slide image</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Heading</label><input name="title" maxlength="150" required></div><div class="field"><label>Eyebrow / small heading</label><input name="kicker" maxlength="150"></div><div class="field full"><label>Description</label><textarea name="copy" maxlength="1000"></textarea></div><div class="field full"><button class="btn">Add facilities slide</button></div></form></div><div class="box"><h2>Facilities slides</h2><div class="items" id="carousel-list-facilities"></div></div></section>
 
+<section class="panel" id="panel-site-images"><div class="box"><h2>Manage website photographs</h2><p class="muted">Upload or replace images used by page features, content cards and gallery tiles. These images are stored in Cloudflare R2 and served to the public site.</p><form id="site-image-form" class="grid"><div class="field"><label>Image placement</label><select id="site-image-slot" required><option value="feature-home">Homepage feature</option><option value="feature-about">About page feature</option><option value="feature-student-guild">Student Guild feature</option><option value="card-1">Content card 1</option><option value="card-2">Content card 2</option><option value="card-3">Content card 3</option><option value="card-4">Content card 4</option><option value="card-5">Content card 5</option><option value="card-6">Content card 6</option><option value="card-7">Content card 7</option><option value="card-8">Content card 8</option><option value="gallery-tile-1">Gallery page tile 1</option><option value="gallery-tile-2">Gallery page tile 2</option><option value="gallery-tile-3">Gallery page tile 3</option><option value="gallery-tile-4">Gallery page tile 4</option><option value="gallery-tile-5">Gallery page tile 5</option><option value="gallery-tile-6">Gallery page tile 6</option><option value="gallery-tile-7">Gallery page tile 7</option><option value="gallery-tile-8">Gallery page tile 8</option><option value="gallery-tile-9">Gallery page tile 9</option><option value="gallery-tile-10">Gallery page tile 10</option><option value="gallery-tile-11">Gallery page tile 11</option><option value="gallery-tile-12">Gallery page tile 12</option><option value="campus-tile-1">Campus page tile 1</option><option value="campus-tile-2">Campus page tile 2</option><option value="campus-tile-3">Campus page tile 3</option><option value="campus-tile-4">Campus page tile 4</option><option value="campus-tile-5">Campus page tile 5</option><option value="campus-tile-6">Campus page tile 6</option><option value="campus-tile-7">Campus page tile 7</option><option value="campus-tile-8">Campus page tile 8</option></select></div><div class="field"><label>Photograph (JPEG, PNG or WebP)</label><input id="site-image-file" type="file" accept="image/jpeg,image/png,image/webp" required></div><div class="field full"><button class="btn">Upload / replace image</button></div></form></div><div class="box"><h2>Managed website images</h2><div class="items" id="site-images-list"></div></div></section>
 <section class="panel" id="panel-gallery"><div class="box"><h2>Add gallery photograph</h2><form id="gallery-form" class="grid"><div class="field full"><label>Image</label><input id="gallery-image" type="file" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Caption</label><input id="gallery-title" maxlength="150" required></div><div class="field"><label>Category</label><select id="gallery-category"><option>Campus and facilities</option><option>Classroom learning</option><option>Skills practice</option><option>Student life</option><option>Community outreach</option><option>Events and graduation</option></select></div><div class="field full"><button class="btn">Upload gallery image</button></div></form></div><div class="box"><h2>Published gallery images</h2><div class="items" id="gallery-list"></div></div></section>
 
 <section class="panel" id="panel-enquiries"><div class="box"><h2>General enquiries</h2><p class="muted">Website contact form messages are saved privately in Cloudflare D1 for authorised staff to review.</p><div class="actions"><button class="btn secondary" id="refresh-enquiries">Refresh enquiries</button><select id="enquiry-filter"><option value="all">All enquiries</option><option value="pending">Pending</option><option value="reviewed">Reviewed</option><option value="responded">Responded</option><option value="closed">Closed</option></select></div><div class="items" id="enquiries-list" style="margin-top:15px"></div></div></section>
@@ -137,10 +139,27 @@ async function loadContent(){
     const data=await call("/api/admin/content");const rows=data.content||[];
     ["home","admissions","campus","student-life","facilities"].forEach(group=>renderCarousel(group,rows.filter(item=>item.type==="slides"&&(item.group_key||"home")===group)));
     renderList("gallery-list",rows.filter(item=>item.type==="news"&&item.group_key==="gallery"),true);
+    renderSiteImages(rows.filter(item=>item.type==="news"&&item.group_key==="site-images"));
     renderList("partners-list",rows.filter(item=>item.type==="partners"),false);
     renderList("news-list",rows.filter(item=>item.type==="news"&&item.group_key!=="gallery"),false);
   }catch(error){$("connection").textContent="API error";console.error(error);alert(error.message);}
 }
+function renderSiteImages(items){
+  const root=$("site-images-list");
+  root.innerHTML=items.length?items.map(item=>'<article class="item"><div class="item-head">'+(item.image?'<img class="thumb" src="'+esc(API+item.image)+'" alt="">':'')+'<div class="item-main"><h3>'+esc(item.title)+'</h3><p>Website image placement: '+esc(item.title)+'</p></div></div><div class="actions"><button class="btn danger" data-delete-site-image="'+esc(item.id)+'">Remove image</button></div></article>').join(""):'<div class="empty">No page images uploaded. Add an image above to populate a placement.</div>';
+  root.querySelectorAll("[data-delete-site-image]").forEach(button=>button.onclick=()=>deleteContent(button.dataset.deleteSiteImage));
+}
+$("site-image-form").onsubmit=async function(event){
+  event.preventDefault();const slot=$("site-image-slot").value,file=$("site-image-file").files[0];
+  try{
+    const rows=(await call("/api/admin/content")).content||[];
+    const existing=rows.find(item=>item.type==="news"&&item.group_key==="site-images"&&item.title===slot);
+    const key=await upload(file);
+    if(existing)await call("/api/admin/content/"+encodeURIComponent(existing.id),{method:"DELETE"});
+    await addContent("news",slot,"Managed website photograph","",key,"site-images");
+    event.target.reset();await loadContent();
+  }catch(error){alert(error.message);}
+};
 function renderList(id,items,images){
   $(id).innerHTML=items.length?items.map(item=>'<article class="item"><div class="item-head">'+(images&&item.image?'<img class="thumb" src="'+esc(API+item.image)+'" alt="">':'')+'<div class="item-main"><h3>'+esc(item.title)+'</h3><p>'+esc(item.body)+(item.url?' · <a href="'+esc(item.url)+'" target="_blank" rel="noopener">Open link</a>':'')+'</p></div></div><div class="actions"><button class="btn danger" data-delete-item="'+esc(item.id)+'">Delete</button></div></article>').join(""):'<div class="empty">No items published yet.</div>';
   $(id).querySelectorAll("[data-delete-item]").forEach(button=>button.onclick=()=>deleteContent(button.dataset.deleteItem));
