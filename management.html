@@ -54,7 +54,7 @@ input,select,textarea{width:100%;border:1px solid #cfd4dc;border-radius:7px;padd
 <div class="field"><label for="record-reference">Reference / ID</label><input id="record-reference" maxlength="100" placeholder="Student number, staff ID, code…"></div>
 <div class="field"><label for="record-owner">Linked student/staff reference</label><input id="record-owner" maxlength="100" placeholder="Leave blank if not applicable"></div>
 <div class="field"><label for="record-status">Status</label><select id="record-status"><option>active</option><option>pending</option><option>verified</option><option>approved</option><option>completed</option><option>published</option><option>overdue</option><option>inactive</option><option>rejected</option></select></div>
-<div class="field full"><label for="record-details">Additional details (JSON object)</label><textarea id="record-details">{}</textarea></div>
+<div class="field full"><label>Record details</label><div id="detail-fields" class="fields"></div></div>
 <div class="field full"><div class="actions"><button class="btn" id="save-record">Save record</button><button class="btn alt" type="button" id="reset-record">Clear form</button></div></div>
 </form></div><div class="box"><div class="actions" style="justify-content:space-between"><h2>Saved records</h2><button class="btn alt" id="refresh-records">Refresh</button></div><div id="record-list" class="items"></div></div></section>
 <section class="panel" id="view-accounts"><div class="box"><h1>Student and staff portal accounts</h1><p class="muted">Create a profile under Students or Staff first. Then link the account using the same reference number.</p>
