@@ -6,7 +6,7 @@ async function init(){
   const response=await fetch(API+"/api/public/content",{headers:{"Accept":"application/json"}});
   if(!response.ok)return;
   const data=await response.json(), items=data.content||[];
-  const slides=items.filter(x=>x.type==="slides"&&x.image);
+  const slides=items.filter(x=>x.type==="slides"&&(x.group_key||"home")==="home"&&x.image);
   if(slides.length){
    const root=document.querySelector(".carousel-hero");
    if(root){
@@ -24,7 +24,19 @@ async function init(){
     }
    }
   }
-  const partners=items.filter(x=>x.type==="partners"), news=items.filter(x=>x.type==="news");
+  const gallery=items.filter(x=>x.type==="news"&&x.group_key==="gallery"&&x.image);
+  const galleryRoot=document.querySelector(".gallery");
+  if(galleryRoot&&gallery.length) galleryRoot.innerHTML=gallery.map(x=>'<div class="tile"><img loading="lazy" src="'+API+esc(x.image)+'" alt="'+esc(x.title)+'"><span>'+esc(x.title)+' <small>'+esc(x.body)+'</small></span></div>').join("");
+  const namedGroups=[...new Set(items.filter(x=>x.type==="slides"&&(x.group_key||"home")!=="home").map(x=>x.group_key))];
+  namedGroups.forEach(group=>{
+   const groupSlides=items.filter(x=>x.type==="slides"&&x.group_key===group&&x.image);
+   if(!groupSlides.length)return;
+   const section=document.createElement("section");section.className="section soft";section.dataset.cmsCarousel=group;
+   const heading=group.replace(/-/g," ").replace(/\b\w/g,m=>m.toUpperCase());
+   section.innerHTML='<div class="container"><div class="heading"><span class="eyebrow">Prosper SHS highlights</span><h2>'+esc(heading)+'</h2></div><div class="cards">'+groupSlides.map(x=>'<article class="card"><div class="card-top"><img loading="lazy" src="'+API+esc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="card-body"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p></div></article>').join("")+'</div></div>';
+   const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);
+  });
+  const partners=items.filter(x=>x.type==="partners"), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery");
   if(partners.length||news.length){
    const section=document.createElement("section");section.className="section soft";section.id="live-school-updates";
    section.innerHTML='<div class="container">'+(partners.length?'<div class="heading"><span class="eyebrow">Our network</span><h2>Partner Institutions</h2><p>Institutions and organisations connected with Prosper SHS.</p></div><div class="cards" id="cms-partners"></div>':'')+(news.length?'<div class="heading" style="margin-top:48px"><span class="eyebrow">Stay informed</span><h2>Latest News & Updates</h2></div><div class="cards" id="cms-news"></div>':'')+'</div>';
