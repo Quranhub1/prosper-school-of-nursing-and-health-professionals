@@ -1,0 +1,39 @@
+name: Validate Prosper SHS platform
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - "js/**"
+      - "cloudflare/**"
+      - "management.html"
+      - "student-portal.html"
+      - "staff-directory.html"
+      - "events.html"
+      - "document-centre.html"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/site.js
+          node --check js/cms-public.js
+          node --check js/management.js
+          node --check js/student-portal.js
+          node --check js/school-public.js
+          node --check js/analytics.js
+          node --input-type=module --check < cloudflare/worker/src/index.js
+      - name: Validate school management migration
+        run: |
+          python - <<'PY'
+          import pathlib, sqlite3
+          database = sqlite3.connect(":memory:")
+          database.executescript(pathlib.Path("cloudflare/migrations/0004_school_management.sql").read_text())
+          print("Migration 0004 schema is valid.")
+          PY
