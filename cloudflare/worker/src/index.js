@@ -107,6 +107,17 @@ export default {
         }
       }
 
+      if (path === "/api/public/analytics" && request.method === "POST") {
+        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+        if (!await limited(env, "analytics:" + ip, 180)) return fail("Analytics rate limit reached.", 429, headers);
+        const body = await request.json().catch(() => null);
+        const page = cleanText(body?.page, 200);
+        if (!page.startsWith("/") || page.startsWith("//") || page.includes("..")) return fail("Invalid page path.", 400, headers);
+        const day = new Date().toISOString().slice(0, 10);
+        await env.DB.prepare("INSERT INTO page_views(day,path,views) VALUES(?,?,1) ON CONFLICT(day,path) DO UPDATE SET views=views+1,updated_at=CURRENT_TIMESTAMP").bind(day, page).run();
+        return json({ ok: true }, 202, headers);
+      }
+
       if (path === "/api/public/records" && request.method === "GET") {
         const type = cleanText(url.searchParams.get("type"), 40);
         const publicTypes = new Set(["staff","alumni","courses","events","documents","notifications"]);
@@ -262,7 +273,8 @@ export default {
           const admissions = await env.DB.prepare("SELECT status,COUNT(*) AS total FROM admissions GROUP BY status").all();
           const enquiries = await env.DB.prepare("SELECT status,COUNT(*) AS total FROM enquiries GROUP BY status").all();
           const users = await env.DB.prepare("SELECT role,COUNT(*) AS total FROM portal_users WHERE active=1 GROUP BY role").all();
-          return json({ records: counts.results, admissions: admissions.results, enquiries: enquiries.results, portalUsers: users.results }, 200, headers);
+          const views = await env.DB.prepare("SELECT COALESCE(SUM(views),0) AS total FROM page_views WHERE day>=date('now','-29 days')").first();
+          return json({ records: counts.results, admissions: admissions.results, enquiries: enquiries.results, portalUsers: users.results, pageViews30d: views?.total || 0 }, 200, headers);
         }
         if (path === "/api/admin/records" && request.method === "GET") {
           const type = cleanText(url.searchParams.get("type"), 40);
@@ -344,6 +356,11 @@ export default {
           if (!active) await env.DB.prepare("DELETE FROM portal_sessions WHERE user_id=?").bind(row.id).run();
           await writeAudit(env, user.username, active ? "update" : "deactivate", "portal_user", row.id, row.username);
           return json({ ok: true }, 200, headers);
+        }
+        if (path === "/api/admin/analytics" && request.method === "GET") {
+          const daily = await env.DB.prepare("SELECT day,SUM(views) AS views FROM page_views WHERE day>=date('now','-29 days') GROUP BY day ORDER BY day").all();
+          const top = await env.DB.prepare("SELECT path,SUM(views) AS views FROM page_views WHERE day>=date('now','-29 days') GROUP BY path ORDER BY views DESC LIMIT 15").all();
+          return json({ daily: daily.results, topPages: top.results }, 200, headers);
         }
         if (path === "/api/admin/audit" && request.method === "GET") {
           const rows = await env.DB.prepare("SELECT actor,action,entity_type,entity_id,details,created_at FROM audit_logs ORDER BY created_at DESC LIMIT 300").all();
@@ -507,16 +524,17 @@ export default {
   },
   async scheduled(controller, env, ctx) {
     ctx.waitUntil((async () => {
-      const [records, admissions, enquiries, admissionHistory, enquiryHistory] = await Promise.all([
+      const [records, admissions, enquiries, admissionHistory, enquiryHistory, pageViews] = await Promise.all([
         env.DB.prepare("SELECT * FROM school_records ORDER BY record_type,reference LIMIT 10000").all(),
         env.DB.prepare("SELECT * FROM admissions ORDER BY created_at DESC LIMIT 5000").all(),
         env.DB.prepare("SELECT * FROM enquiries ORDER BY created_at DESC LIMIT 5000").all(),
         env.DB.prepare("SELECT * FROM admission_status_history ORDER BY created_at DESC LIMIT 10000").all(),
-        env.DB.prepare("SELECT * FROM enquiry_status_history ORDER BY created_at DESC LIMIT 10000").all()
+        env.DB.prepare("SELECT * FROM enquiry_status_history ORDER BY created_at DESC LIMIT 10000").all(),
+        env.DB.prepare("SELECT * FROM page_views ORDER BY day DESC LIMIT 10000").all()
       ]);
       const createdAt = new Date().toISOString();
       const key = "backups/prosper-shs-" + createdAt.replace(/[:.]/g, "-") + ".json";
-      const backup = { schema: 1, createdAt, records: records.results, admissions: admissions.results, enquiries: enquiries.results, admissionHistory: admissionHistory.results, enquiryHistory: enquiryHistory.results };
+      const backup = { schema: 1, createdAt, records: records.results, admissions: admissions.results, enquiries: enquiries.results, admissionHistory: admissionHistory.results, enquiryHistory: enquiryHistory.results, pageViews: pageViews.results };
       await env.MEDIA.put(key, JSON.stringify(backup), { httpMetadata: { contentType: "application/json", cacheControl: "private, no-store" } });
       await writeAudit(env, "system:scheduled-backup", "backup", "database", key, "Automatic daily backup");
       const old = await env.MEDIA.list({ prefix: "backups/", limit: 1000 });
