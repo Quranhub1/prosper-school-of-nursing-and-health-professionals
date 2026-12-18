@@ -17,3 +17,7 @@ Open index.html in a browser or serve this folder with any static HTTP server. N
 - Add approved news, events, partners, testimonials and gallery captions.
 
 The reference school's photographs, logo, personal identities, contact details and claims are not reused.
+
+## SEO, analytics and image optimisation
+
+See [SEO-AND-ANALYTICS.md](SEO-AND-ANALYTICS.md) for Google Search Console verification, sitemap submission, the admin analytics dashboard and image optimisation details.
