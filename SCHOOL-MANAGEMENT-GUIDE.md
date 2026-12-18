@@ -58,4 +58,4 @@ A scheduled Worker task creates a JSON data snapshot daily at 02:00 UTC in the e
 
 ## Removed public services
 
-Online learning has been removed from the public navigation and homepage. The old `e-learning.html` URL redirects to the homepage. The student portal page and API endpoints are deactivated; existing student/staff academic records remain in the administrator's internal school records. Online payments are not offered. The E-Library remains a simple information page.
+Online learning and online tutorials have been removed from the public navigation and homepage. The old `e-learning.html` URL redirects to the homepage. The student portal page and API endpoints are deactivated; existing student/staff academic records remain in the administrator's internal school records. Online payments are not offered. The E-Library remains a simple information page.
