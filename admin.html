@@ -10,6 +10,7 @@
 .shell{min-height:100vh;display:grid;grid-template-columns:255px minmax(0,1fr);align-items:start}.side{position:sticky;top:0;height:100vh;align-self:start;overflow-y:auto;overscroll-behavior:contain;background:var(--dark);color:#fff;padding:22px 16px}
 .brand{display:flex;align-items:center;gap:12px;padding:5px 5px 20px;border-bottom:1px solid #ffffff25}.brand img{width:44px;height:44px}.brand b,.brand small{display:block}.brand small{font-size:10px;color:#e8c9ce}
 .nav{display:grid;gap:5px;margin-top:18px}.nav button{padding:10px 12px;border:0;border-radius:8px;background:transparent;color:#f8e9ec;text-align:left;font:inherit;cursor:pointer}.nav button.active,.nav button:hover{background:#ffffff20}
+.nav-group{min-width:0}.nav-group>.nav-main{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}.nav-main .nav-caret{font-size:11px;opacity:.75;transition:transform .15s}.nav-group.expanded .nav-caret{transform:rotate(180deg)}.nav-submenu{display:none;gap:3px;margin:4px 0 7px 10px;padding-left:9px;border-left:1px solid #ffffff35}.nav-group.expanded .nav-submenu{display:grid}.nav-submenu button{padding:7px 9px;font-size:12px;color:#ead8dc;border-radius:6px}.nav-submenu button:hover,.nav-submenu button.active{background:#ffffff24;color:#fff}.nav-submenu button::before{content:'↳';margin-right:7px;color:#d9b7bf}
 .main{min-width:0}.top{background:#fff;border-bottom:1px solid var(--line);padding:15px 25px;display:flex;justify-content:space-between;align-items:center;gap:12px}.status{border-radius:30px;padding:5px 11px;background:#e8f5ed;color:var(--green);font-size:12px;font-weight:700}
 .content{max-width:1250px;margin:auto;padding:25px}.intro{margin-bottom:20px}.intro h1{margin:0 0 5px;font-size:26px}.muted{color:var(--muted)}.panel{display:none}.panel.active{display:block}
 .box{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #22121808}.box h2,.box h3{margin:0 0 10px}
@@ -19,7 +20,7 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.items{display:grid;gap:12px}.item{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff}.item-head{display:flex;gap:12px;align-items:flex-start}.thumb{width:130px;height:88px;object-fit:cover;border-radius:7px;background:#eee;flex:none}.item-main{min-width:0;flex:1}.item p{margin:4px 0;color:var(--muted);font-size:13px}.empty{padding:25px;text-align:center;border:1px dashed #cbd0d8;border-radius:10px;color:var(--muted)}
 .notice{background:#fff8e7;border-left:4px solid var(--gold);padding:12px 14px;margin-bottom:16px;border-radius:0 8px 8px 0;font-size:13px}.auth{max-width:470px;margin:8vh auto;padding:25px}.hidden{display:none!important}.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#f0f1f3;font-size:12px;font-weight:700;text-transform:capitalize}.pill.approved{background:#e8f5ed;color:var(--green)}.pill.rejected{background:#fff0ef;color:var(--red)}.pill.verified{background:#eef4ff;color:#244b91}
 .history{margin-top:10px;padding:10px;background:#f7f7f8;border-radius:8px}.school-map-preview{min-height:230px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f7f7f8}.school-map-preview iframe{display:block;width:100%;height:300px;border:0}.school-map-preview p{padding:0 12px;font-size:12px}.history p{margin:5px 0}
-@media(max-width:800px){.shell{grid-template-columns:1fr;align-items:stretch}.side{position:sticky;top:0;z-index:50;width:100%;height:auto;max-height:42vh;overflow-y:auto;padding:12px}.brand{padding-bottom:10px}.nav{display:flex;overflow:auto;margin-top:10px}.nav button{white-space:nowrap;flex:none}.content{padding:15px}.top{padding:12px 15px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.item-head{flex-direction:column}.thumb{width:100%;height:160px}.top{align-items:flex-start;flex-wrap:wrap}}
+@media(max-width:800px){.shell{grid-template-columns:1fr;align-items:stretch}.side{position:sticky;top:0;z-index:50;width:100%;height:auto;max-height:42vh;overflow-y:auto;padding:12px}.brand{padding-bottom:10px}.nav{display:flex;overflow:visible;margin-top:10px;align-items:flex-start}.nav-group{position:relative;flex:none}.nav-group>.nav-main{white-space:nowrap;width:auto;min-width:100%}.nav-submenu{position:absolute;top:100%;left:0;z-index:60;min-width:220px;max-width:min(82vw,300px);max-height:32vh;overflow-y:auto;margin:4px 0 0;padding:7px;background:var(--dark);border:1px solid #ffffff35;border-radius:8px;box-shadow:0 8px 24px #0005}.nav-submenu button{white-space:normal;text-align:left}.nav button{white-space:nowrap;flex:none}.content{padding:15px}.top{padding:12px 15px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.item-head{flex-direction:column}.thumb{width:100%;height:160px}.top{align-items:flex-start;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -141,6 +142,72 @@ document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListene
   if(button.dataset.panel==="location")loadContent();
   if(button.dataset.panel==="analytics")loadAnalytics();
 }));
+
+// Build direct sidebar links for every management subsection in each screen.
+(function installAdminSubnavigation(){
+  const nav=document.querySelector(".nav");
+  if(!nav)return;
+  const mainButtons=Array.from(nav.querySelectorAll(":scope > button[data-panel]"));
+  mainButtons.forEach(function(button){
+    const panel=document.getElementById("panel-"+button.dataset.panel);
+    if(!panel)return;
+    const group=document.createElement("div");
+    group.className="nav-group";
+    const submenu=document.createElement("div");
+    submenu.className="nav-submenu";
+    submenu.setAttribute("aria-label",button.textContent.trim()+" sections");
+    const parent=button.parentNode;
+    parent.insertBefore(group,button);
+    group.appendChild(button);
+    button.classList.add("nav-main");
+    button.setAttribute("aria-expanded","false");
+    const caret=document.createElement("span");
+    caret.className="nav-caret";
+    caret.setAttribute("aria-hidden","true");
+    caret.textContent="▼";
+    button.appendChild(caret);
+    group.appendChild(submenu);
+    const boxes=Array.from(panel.querySelectorAll(":scope > .box"));
+    boxes.forEach(function(box,index){
+      const heading=box.querySelector("h2,h3");
+      if(!heading)return;
+      const label=heading.textContent.trim();
+      const slug=label.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+      const sectionId="admin-"+button.dataset.panel+"-"+(slug||"section")+"-"+(index+1);
+      box.id=sectionId;
+      box.dataset.adminSection="1";
+      const link=document.createElement("button");
+      link.type="button";
+      link.textContent=label;
+      link.setAttribute("data-subpanel",button.dataset.panel);
+      link.setAttribute("data-target",sectionId);
+      link.addEventListener("click",function(event){
+        event.preventDefault();
+        event.stopPropagation();
+        button.click();
+        group.classList.add("expanded");
+        button.setAttribute("aria-expanded","true");
+        document.querySelectorAll(".nav-submenu button").forEach(function(item){item.classList.toggle("active",item===link);});
+        window.setTimeout(function(){
+          const target=document.getElementById(sectionId);
+          if(target)target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+        },0);
+      });
+      submenu.appendChild(link);
+    });
+    button.addEventListener("click",function(){
+      const expanded=group.classList.contains("expanded");
+      document.querySelectorAll(".nav-group").forEach(function(item){
+        item.classList.remove("expanded");
+        const trigger=item.querySelector(".nav-main");
+        if(trigger)trigger.setAttribute("aria-expanded","false");
+      });
+      group.classList.add("expanded");
+      button.setAttribute("aria-expanded","true");
+      if(expanded)group.classList.add("expanded");
+    });
+  });
+})();
 async function optimizeImage(file){
   if(!file)throw new Error("Choose an image.");
   if(file.size>15*1024*1024)throw new Error("Original image exceeds the 15 MB limit.");
