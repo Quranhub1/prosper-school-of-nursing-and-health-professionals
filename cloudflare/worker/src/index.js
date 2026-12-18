@@ -11,7 +11,7 @@ const cors = (request, env) => {
 function json(data, status, headers = {}) { return new Response(JSON.stringify(data), { status: status || 200, headers: { "Content-Type": "application/json; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", ...headers } }); }
 function fail(message, status = 400, headers = {}) { return json({ error: message }, status, headers); }
 function b64(bytes) { let s = ""; for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
-function unb64(s) { const raw = atob(s.replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(raw,c=>c.charCodeAt(0)); }
+function unb64(s) { let value=s.replace(/-/g,"+").replace(/_/g,"/"); value += "=".repeat((4-value.length%4)%4); const raw=atob(value); return Uint8Array.from(raw,c=>c.charCodeAt(0)); }
 async function digest(text) { return b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))); }
 async function passwordHash(password, salt) { const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]); return b64(await crypto.subtle.deriveBits({ name:"PBKDF2", salt:unb64(salt), iterations:310000, hash:"SHA-256" }, key, 256)); }
 async function limited(env, key, max = 8) { const now = Math.floor(Date.now()/1000), row = await env.DB.prepare("SELECT attempts,window_start FROM rate_limits WHERE key=?").bind(key).first(); if (row && now-row.window_start < 900 && row.attempts >= max) return false; if (!row || now-row.window_start >= 900) await env.DB.prepare("INSERT OR REPLACE INTO rate_limits(key,attempts,window_start) VALUES(?,1,?)").bind(key,now).run(); else await env.DB.prepare("UPDATE rate_limits SET attempts=attempts+1 WHERE key=?").bind(key).run(); return true; }
@@ -21,7 +21,7 @@ async function publicContent(env) { const rows=await env.DB.prepare("SELECT id,t
 export default { async fetch(request, env) {
   const headers=cors(request,env); if(request.method==="OPTIONS") return new Response(null,{status:204,headers});
   const url=new URL(request.url), path=url.pathname;
-  if(path==="/api/health" && request.method==="GET") return json({ok:true,service:"prosper-shs-api",imageLimitBytes:MAX_IMAGE_BYTES},{headers});
+  if(path==="/api/health" && request.method==="GET") return json({ok:true,service:"prosper-shs-api",imageLimitBytes:MAX_IMAGE_BYTES},200,headers);
   if(path==="/api/public/content" && request.method==="GET") { try { const data=await publicContent(env); return json({content:data},{headers:{"Cache-Control":"public, max-age=60, s-maxage=300",...headers}}); } catch(e) { return fail("Content service is not ready.",503,headers); } }
   if(path==="/api/auth/setup" && request.method==="POST") {
     if(!env.BOOTSTRAP_TOKEN) return fail("Initial setup is disabled.",404,headers);
