@@ -37,6 +37,8 @@ async function init(){
    "admissions.html":["admissions"],
    "apply.html":["admissions"],
    "gallery.html":["campus","student-life","facilities"],
+   "about.html":["campus","facilities"],
+   "students-guild.html":["student-life"],
    "cocurricular.html":["student-life"]
   };
   const allowedGroups=pageGroups[page]||[];
