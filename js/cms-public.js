@@ -46,6 +46,17 @@ async function init(){
    if(gallery.length)galleryRoot.innerHTML=gallery.map(x=>'<div class="tile"><img loading="lazy" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"><span>'+esc(x.title)+' <small>'+esc(x.body)+'</small></span></div>').join("");
   }
   const page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
+  const admissionsNotice=items.filter(x=>x.type==="news"&&x.group_key==="admissions-2027").slice(-1)[0];
+  if(admissionsNotice&&["index.html","admissions.html","apply.html","news.html"].includes(page)){
+   const main=document.querySelector("#main-content");
+   if(main){
+    const parts=(admissionsNotice.body||"").split(" — "),publishedDate=parts.shift()||"",noticeCopy=parts.join(" — ");
+    const section=document.createElement("section");section.className="cms-admissions-notice";
+    section.innerHTML='<div class="container"><div class="cms-admissions-notice-card"><div class="cms-admissions-notice-content"><span class="cms-admissions-notice-label">Official Admissions Notice · 2027</span><h2>'+esc(admissionsNotice.title)+'</h2>'+(publishedDate?'<p class="cms-admissions-notice-date">Published '+esc(publishedDate)+'</p>':'')+'<p>'+esc(noticeCopy)+'</p><a class="btn primary" href="'+esc(admissionsNotice.url||"apply.html")+'">Apply / Enquire Now →</a></div></div></div>';
+    const hero=main.querySelector(".carousel-hero,.pagehero");
+    if(hero)hero.insertAdjacentElement("afterend",section);else main.insertAdjacentElement("afterbegin",section);
+   }
+  }
   const pageGroups={
    "index.html":["admissions","campus","student-life","facilities"],
    "admissions.html":["admissions"],
@@ -69,7 +80,7 @@ async function init(){
    section.querySelector(".cms-carousel-next").addEventListener("click",()=>track.scrollBy({left:Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
    const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);
   });
-  const partners=items.filter(x=>x.type==="partners"), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery"&&x.group_key!=="site-images");
+  const partners=items.filter(x=>x.type==="partners"), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery"&&x.group_key!=="site-images"&&x.group_key!=="admissions-2027");
   if(partners.length||news.length){
    const section=document.createElement("section");section.className="section soft";section.id="live-school-updates";
    section.innerHTML='<div class="container">'+(partners.length?'<div class="heading"><span class="eyebrow">Our network</span><h2>Partner Institutions</h2><p>Institutions and organisations connected with Prosper SHS.</p></div><div class="cards" id="cms-partners"></div>':'')+(news.length?'<div class="heading" style="margin-top:48px"><span class="eyebrow">Stay informed</span><h2>Latest News & Updates</h2></div><div class="cards" id="cms-news"></div>':'')+'</div>';
