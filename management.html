@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#6b1423">
+<title>School Management | Prosper SHS</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+:root{--wine:#6b1423;--dark:#45101a;--gold:#c9a227;--line:#e6e8ec;--muted:#667085}
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#202633;font:15px/1.5 system-ui,Arial,sans-serif}
+.layout{min-height:100vh;display:grid;grid-template-columns:245px 1fr}.side{background:var(--dark);color:white;padding:20px;position:sticky;top:0;height:100vh;overflow:auto}
+.side h2{font-size:18px;margin:0 0 4px}.side p{color:#e6cdd1;font-size:12px}.nav{display:grid;gap:4px;margin-top:18px}.nav button{background:transparent;color:#fff;border:0;text-align:left;padding:9px 10px;border-radius:7px;cursor:pointer;font:inherit}.nav button.active,.nav button:hover{background:#ffffff24}
+main{min-width:0}.top{background:white;border-bottom:1px solid var(--line);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.wrap{max-width:1250px;margin:auto;padding:22px}.panel{display:none}.panel.active{display:block}.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px;margin-bottom:16px}
+h1{font-size:25px;margin:0 0 5px}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted)}
+.btn{background:var(--wine);color:#fff;border:0;border-radius:7px;padding:9px 13px;font-weight:700;cursor:pointer}.btn.alt{background:#f1e7e9;color:var(--wine)}.btn.danger{background:#fff0ef;color:#b42318}
+input,select,textarea{width:100%;border:1px solid #cfd4dc;border-radius:7px;padding:10px;font:inherit;background:#fff}textarea{min-height:130px;font-family:ui-monospace,monospace;font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:5px}.full{grid-column:1/-1}label{font-weight:700;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:white;border:1px solid var(--line);border-radius:10px;padding:15px}.metric b{font-size:25px;color:var(--wine);display:block}.record{border:1px solid var(--line);border-radius:9px;padding:13px;margin:9px 0;background:#fff}.record h3{margin:0 0 4px;font-size:16px}.record p{margin:4px 0;color:var(--muted);font-size:13px}.pill{display:inline-block;background:#f0f1f3;padding:2px 8px;border-radius:20px;font-size:11px;text-transform:capitalize}
+.empty{border:1px dashed #cbd0d8;border-radius:9px;padding:22px;text-align:center;color:var(--muted)}.login{max-width:430px;margin:9vh auto;background:white;padding:25px;border:1px solid var(--line);border-radius:12px}.hidden{display:none!important}.hint{background:#fff8e7;border-left:4px solid var(--gold);padding:11px 13px;font-size:13px;margin:10px 0}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:sticky;height:auto;max-height:34vh;z-index:10;padding:12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;flex:none}.wrap{padding:13px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:12px;flex-wrap:wrap}}
+@media(max-width:540px){.fields{grid-template-columns:1fr}.full{grid-column:auto}.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<section id="login-view" class="login">
+<h1>Prosper SHS Management</h1><p class="muted">Sign in with your administrator account.</p>
+<div class="field"><label for="username">Username</label><input id="username" autocomplete="username"></div>
+<div class="field" style="margin-top:10px"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"></div>
+<div class="actions"><button class="btn" id="login">Sign in</button><a class="btn alt" href="admin.html">Website CMS</a></div>
+<p id="login-message" class="muted" role="status"></p>
+</section>
+<div id="app" class="layout hidden">
+<aside class="side"><h2>PROSPER SHS</h2><p>School Management Platform</p><nav class="nav" id="nav">
+<button class="active" data-view="overview">Dashboard</button>
+<button data-view="students">Students</button><button data-view="staff">Staff</button>
+<button data-view="courses">Programmes & courses</button><button data-view="terms">Academic terms</button>
+<button data-view="enrolments">Enrolments</button><button data-view="assessments">Assessments</button>
+<button data-view="results">Results</button><button data-view="attendance">Attendance</button>
+<button data-view="timetable">Timetable</button><button data-view="fees">Fees</button>
+<button data-view="clinical_placements">Clinical placements</button><button data-view="skills_assessments">Practical skills</button>
+<button data-view="alumni">Alumni</button><button data-view="events">Events</button>
+<button data-view="documents">Documents</button><button data-view="notifications">Notices</button>
+<button data-view="accounts">Portal accounts</button><button data-view="audit">Audit trail</button>
+<button data-view="backups">Backups</button>
+</nav></aside>
+<main><header class="top"><b id="heading">School dashboard</b><div class="actions"><a class="btn alt" href="admin.html">Website CMS</a><button class="btn alt" id="logout">Sign out</button></div></header>
+<div class="wrap">
+<section class="panel active" id="view-overview"><div class="box"><h1>School overview</h1><p class="muted">Operational snapshot from the school management database.</p><div id="metrics" class="cards"></div></div><div class="box"><h2>Website analytics</h2><p class="muted">Anonymous page views, without cookies or stored visitor IP addresses.</p><div id="analytics-summary"></div></div><div class="box"><h2>Management modules</h2><p class="muted">Use the left navigation to manage records. Student and staff portal accounts are created separately after their profile records exist.</p><div class="hint">Only enter verified school information. This system does not invent student records, marks, fee balances, clinical placements or official dates.</div></div></section>
+<section class="panel" id="view-records"><div class="box"><h1 id="record-title">Records</h1><p class="muted" id="record-help">Create and maintain official records.</p>
+<form id="record-form" class="fields">
+<input type="hidden" id="record-id">
+<div class="field"><label for="record-name">Name / title</label><input id="record-name" maxlength="180" required></div>
+<div class="field"><label for="record-reference">Reference / ID</label><input id="record-reference" maxlength="100" placeholder="Student number, staff ID, code…"></div>
+<div class="field"><label for="record-owner">Linked student/staff reference</label><input id="record-owner" maxlength="100" placeholder="Leave blank if not applicable"></div>
+<div class="field"><label for="record-status">Status</label><select id="record-status"><option>active</option><option>pending</option><option>verified</option><option>approved</option><option>completed</option><option>published</option><option>overdue</option><option>inactive</option><option>rejected</option></select></div>
+<div class="field full"><label>Record details</label><div id="detail-fields" class="fields"></div></div>
+<div class="field full"><div class="actions"><button class="btn" id="save-record">Save record</button><button class="btn alt" type="button" id="reset-record">Clear form</button></div></div>
+</form></div><div class="box"><div class="actions" style="justify-content:space-between"><h2>Saved records</h2><button class="btn alt" id="refresh-records">Refresh</button></div><div id="record-list" class="items"></div></div></section>
+<section class="panel" id="view-accounts"><div class="box"><h1>Student and staff portal accounts</h1><p class="muted">Create a profile under Students or Staff first. Then link the account using the same reference number.</p>
+<form id="account-form" class="fields"><div class="field"><label>Username</label><input id="account-username" required minlength="4" maxlength="50"></div><div class="field"><label>Account role</label><select id="account-role"><option value="student">Student</option><option value="staff">Staff</option></select></div><div class="field"><label>Student / staff reference</label><input id="account-reference" required></div><div class="field"><label>Initial password (12+ characters)</label><input id="account-password" type="password" minlength="12" required></div><div class="field full"><button class="btn">Create portal account</button></div></form></div><div class="box"><h2>Existing accounts</h2><div id="account-list"></div></div></section>
+<section class="panel" id="view-audit"><div class="box"><h1>Audit trail</h1><p class="muted">Administrative changes to school records and portal accounts.</p><div id="audit-list"></div></div></section>
+<section class="panel" id="view-backups"><div class="box"><h1>Database backups</h1><p class="muted">Automatic daily JSON snapshots are stored privately in the existing R2 bucket. Backups are retained for 30 days.</p><div class="hint">Backups include admissions, enquiries and school management records. They do not include uploaded media objects or login password hashes.</div><div id="backup-list"></div></div></section>
+</div></main></div>
+<script src="js/management.js" defer></script>
+</body></html>
