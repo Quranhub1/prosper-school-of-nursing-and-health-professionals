@@ -15,7 +15,7 @@ async function init(){
    if(root){
     const track=root.querySelector(".hero-track");
     if(track){
-     track.innerHTML=slides.map((s,i)=>'<article class="hero-slide'+(i===0?' is-active':'')+'" aria-hidden="'+(i===0?'false':'true')+'"><img class="hero-background" src="'+imageSrc(s.image)+'" alt="" '+(i===0?'fetchpriority="high"':'loading="lazy"')+'><div class="hero-shade"></div><div class="container hero-copy"><span class="eyebrow">'+esc((s.body||"").split(" — ")[0])+'</span><h1>'+esc(s.title)+'</h1><p>'+esc((s.body||"").split(" — ").slice(1).join(" — "))+'</p><div class="actions"><a class="btn gold" href="apply.html">Apply / Enquire Now →</a><a class="btn outline" href="programs.html">Explore Programmes</a></div></div></article>').join("");
+     track.innerHTML=slides.map((s,i)=>'<article class="hero-slide'+(i===0?' is-active':'')+'" aria-hidden="'+(i===0?'false':'true')+'"><img class="hero-background" src="'+imageSrc(s.image)+'" alt="" '+(i===0?'fetchpriority="high" decoding="async"':'loading="lazy" decoding="async"')+'><div class="hero-shade"></div><div class="container hero-copy"><span class="eyebrow">'+esc((s.body||"").split(" — ")[0])+'</span><h1>'+esc(s.title)+'</h1><p>'+esc((s.body||"").split(" — ").slice(1).join(" — "))+'</p><div class="actions"><a class="btn gold" href="apply.html">Apply / Enquire Now →</a><a class="btn outline" href="programs.html">Explore Programmes</a></div></div></article>').join("");
      const dots=root.querySelector(".hero-dots");if(dots)dots.innerHTML=slides.map((s,i)=>'<button type="button" class="hero-dot'+(i===0?' is-active':'')+'" aria-label="Show slide '+(i+1)+'" aria-pressed="'+(i===0?'true':'false')+'"></button>').join("");
      let current=0,timer=null;const all=[...track.querySelectorAll(".hero-slide")],buttons=[...root.querySelectorAll(".hero-dot")];
      function show(n){all[current].classList.remove("is-active");all[current].setAttribute("aria-hidden","true");current=(n+all.length)%all.length;all[current].classList.add("is-active");all[current].setAttribute("aria-hidden","false");buttons.forEach((b,i)=>{b.classList.toggle("is-active",i===current);b.setAttribute("aria-pressed",String(i===current))})}
@@ -37,13 +37,13 @@ async function init(){
    const uniqueGallery=[...new Map(galleryItems.map(x=>[x.id||x.group_key+"-"+x.title,x])).values()];
    if(uniqueGallery.length){
     galleryRoot.classList.add("cms-gallery-grid");
-    galleryRoot.innerHTML=uniqueGallery.map(x=>'<article class="gallery-card"><div class="gallery-card-image"><img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="gallery-card-copy"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body||"Prosper SHS campus and learning.")+'</p></div></article>').join("");
+    galleryRoot.innerHTML=uniqueGallery.map(x=>'<article class="gallery-card"><div class="gallery-card-image"><img loading="lazy" decoding="async" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="gallery-card-copy"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body||"Prosper SHS campus and learning.")+'</p></div></article>').join("");
    }else{
     galleryRoot.innerHTML='<div class="gallery-empty"><h3>Gallery images are being prepared</h3><p>Please check back shortly.</p></div>';
    }
   }else if(galleryRoot){
    const gallery=items.filter(x=>x.type==="news"&&x.group_key==="gallery"&&x.image);
-   if(gallery.length)galleryRoot.innerHTML=gallery.map(x=>'<div class="tile"><img loading="lazy" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"><span>'+esc(x.title)+' <small>'+esc(x.body)+'</small></span></div>').join("");
+   if(gallery.length)galleryRoot.innerHTML=gallery.map(x=>'<div class="tile"><img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"><span>'+esc(x.title)+' <small>'+esc(x.body)+'</small></span></div>').join("");
   }
   const page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
   const schoolLocation=items.find(x=>x.type==="news"&&x.group_key==="school-location"&&x.published!==0);
@@ -52,7 +52,7 @@ async function init(){
    const coords=(directions.match(/[?&]query=(-?\d+(?:\.\d+)?)(?:%2C|,)(-?\d+(?:\.\d+)?)/i)||[]);
    const pin=coords.length?coords[1]+","+coords[2]:address,embed="https://www.google.com/maps?q="+encodeURIComponent(pin)+"&output=embed";
    const section=document.createElement("section");section.className="section cms-school-location";section.id="school-location";
-   section.innerHTML='<div class="container"><div class="heading"><span class="eyebrow">Find us</span><h2>Our Location</h2><p>'+esc(address)+'</p>'+(schoolLocation.body?'<p>'+esc(schoolLocation.body)+'</p>':'')+'</div><div class="cms-school-map"><iframe title="Google Map showing Prosper SHS location" src="'+embed+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><div class="actions" style="justify-content:center;margin-top:18px"><a class="btn primary" href="'+esc(directions)+'" target="_blank" rel="noopener noreferrer">Get directions on Google Maps ↗</a></div></div>';
+   section.innerHTML='<div class="container"><div class="heading"><span class="eyebrow">Find us</span><h2>Our Location</h2><p>'+esc(address)+'</p>'+(schoolLocation.body?'<p>'+esc(schoolLocation.body)+'</p>':'')+'</div><div class="cms-school-map"><iframe title="Google Map showing Prosper SHS location" src="'+embed+'" loading="lazy" decoding="async" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><div class="actions" style="justify-content:center;margin-top:18px"><a class="btn primary" href="'+esc(directions)+'" target="_blank" rel="noopener noreferrer">Get directions on Google Maps ↗</a></div></div>';
    const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);else document.getElementById("app")?.appendChild(section);
   }
   const admissionsNotice=items.filter(x=>x.type==="news"&&x.group_key==="admissions-2027").slice(-1)[0];
@@ -83,7 +83,7 @@ async function init(){
    if(!groupSlides.length)return;
    const section=document.createElement("section");section.className="section soft cms-carousel";section.dataset.cmsCarousel=group;
    const heading=group.replace(/-/g," ").replace(/\b\w/g,m=>m.toUpperCase());
-   section.innerHTML='<div class="container"><div class="heading cms-carousel-heading"><div><span class="eyebrow">Prosper SHS highlights</span><h2>'+esc(heading)+'</h2></div><div class="cms-carousel-controls"><button type="button" class="cms-carousel-prev" aria-label="Previous '+esc(heading)+' slide">‹</button><button type="button" class="cms-carousel-next" aria-label="Next '+esc(heading)+' slide">›</button></div></div><div class="cms-carousel-track">'+groupSlides.map(x=>'<article class="card"><div class="card-top"><img loading="lazy" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="card-body"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p></div></article>').join("")+'</div></div>';
+   section.innerHTML='<div class="container"><div class="heading cms-carousel-heading"><div><span class="eyebrow">Prosper SHS highlights</span><h2>'+esc(heading)+'</h2></div><div class="cms-carousel-controls"><button type="button" class="cms-carousel-prev" aria-label="Previous '+esc(heading)+' slide">‹</button><button type="button" class="cms-carousel-next" aria-label="Next '+esc(heading)+' slide">›</button></div></div><div class="cms-carousel-track">'+groupSlides.map(x=>'<article class="card"><div class="card-top"><img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="card-body"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p></div></article>').join("")+'</div></div>';
    const track=section.querySelector(".cms-carousel-track");
    section.querySelector(".cms-carousel-prev").addEventListener("click",()=>track.scrollBy({left:-Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
    section.querySelector(".cms-carousel-next").addEventListener("click",()=>track.scrollBy({left:Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
