@@ -264,7 +264,7 @@ export default {
           await writeAudit(env, user.username, "create", body.type, id, title + (reference ? " [" + reference + "]" : ""));
           return json({ ok: true, id }, 201, headers);
         }
-        const schoolRecordMatch = path.match(/^\\/api\\/admin\\/records\\/([a-zA-Z0-9-]+)$/);
+        const schoolRecordMatch = path.match(/^\/api\/admin\/records\/([a-zA-Z0-9-]+)$/);
         if (schoolRecordMatch && request.method === "PATCH") {
           const body = await request.json().catch(() => null);
           const current = await env.DB.prepare("SELECT * FROM school_records WHERE id=?").bind(schoolRecordMatch[1]).first();
@@ -300,7 +300,7 @@ export default {
           await writeAudit(env, user.username, "create", "portal_user", id, username + " (" + role + ")");
           return json({ ok: true, id }, 201, headers);
         }
-        const portalUserMatch = path.match(/^\\/api\\/admin\\/portal-users\\/([a-zA-Z0-9-]+)$/);
+        const portalUserMatch = path.match(/^\/api\/admin\/portal-users\/([a-zA-Z0-9-]+)$/);
         if (portalUserMatch && request.method === "PATCH") {
           const body = await request.json().catch(() => null);
           const active = body?.active === false ? 0 : 1;
@@ -324,7 +324,7 @@ export default {
           const result = await env.MEDIA.list({ prefix: "backups/", limit: 50 });
           return json({ backups: result.objects.map(object => ({ key: object.key, size: object.size, uploaded: object.uploaded })) }, 200, headers);
         }
-        const backupMatch = path.match(/^\\/api\\/admin\\/backups\\/(.+)$/);
+        const backupMatch = path.match(/^\/api\/admin\/backups\/(.+)$/);
         if (backupMatch && request.method === "GET") {
           const key = decodeURIComponent(backupMatch[1]);
           if (!key.startsWith("backups/") || key.includes("..")) return fail("Invalid backup key.", 400, headers);
