@@ -1,0 +1,17 @@
+name = "prosper-shs-api"
+main = "src/index.js"
+compatibility_date = "2026-12-18"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "prosper-shs-cms"
+database_id = "19c2e5b5-9df0-43cc-b2d0-c481aab71b6b"
+migrations_dir = "../migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "prosper-shs-media"
+
+[vars]
+ALLOWED_ORIGINS = "https://quranhub1.github.io"

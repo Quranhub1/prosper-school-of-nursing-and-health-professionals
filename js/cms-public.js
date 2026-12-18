@@ -1,0 +1,38 @@
+(function(){
+const API="https://prosper-shs-api.kaigwaakram123.workers.dev";
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function init(){
+ try{
+  const response=await fetch(API+"/api/public/content",{headers:{"Accept":"application/json"}});
+  if(!response.ok)return;
+  const data=await response.json(), items=data.content||[];
+  const slides=items.filter(x=>x.type==="slides"&&x.image);
+  if(slides.length){
+   const root=document.querySelector(".carousel-hero");
+   if(root){
+    const track=root.querySelector(".hero-track");
+    if(track){
+     track.innerHTML=slides.map((s,i)=>'<article class="hero-slide'+(i===0?' is-active':'')+'" aria-hidden="'+(i===0?'false':'true')+'"><img class="hero-background" src="'+API+esc(s.image)+'" alt="" '+(i===0?'fetchpriority="high"':'loading="lazy"')+'><div class="hero-shade"></div><div class="container hero-copy"><span class="eyebrow">'+esc((s.body||"").split(" — ")[0])+'</span><h1>'+esc(s.title)+'</h1><p>'+esc((s.body||"").split(" — ").slice(1).join(" — "))+'</p><div class="actions"><a class="btn gold" href="apply.html">Apply / Enquire Now →</a><a class="btn outline" href="programs.html">Explore Programmes</a></div></div></article>').join("");
+     const dots=root.querySelector(".hero-dots");if(dots)dots.innerHTML=slides.map((s,i)=>'<button type="button" class="hero-dot'+(i===0?' is-active':'')+'" aria-label="Show slide '+(i+1)+'" aria-pressed="'+(i===0?'true':'false')+'"></button>').join("");
+     let current=0,timer=null;const all=[...track.querySelectorAll(".hero-slide")],buttons=[...root.querySelectorAll(".hero-dot")];
+     function show(n){all[current].classList.remove("is-active");all[current].setAttribute("aria-hidden","true");current=(n+all.length)%all.length;all[current].classList.add("is-active");all[current].setAttribute("aria-hidden","false");buttons.forEach((b,i)=>{b.classList.toggle("is-active",i===current);b.setAttribute("aria-pressed",String(i===current))})}
+     buttons.forEach((b,i)=>b.addEventListener("click",()=>{show(i);restart()}));
+     root.querySelector(".hero-prev")?.addEventListener("click",()=>{show(current-1);restart()});
+     root.querySelector(".hero-next")?.addEventListener("click",()=>{show(current+1);restart()});
+     function restart(){if(timer)clearInterval(timer);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>show(current+1),6500)}
+     restart();
+    }
+   }
+  }
+  const partners=items.filter(x=>x.type==="partners"), news=items.filter(x=>x.type==="news");
+  if(partners.length||news.length){
+   const section=document.createElement("section");section.className="section soft";section.id="live-school-updates";
+   section.innerHTML='<div class="container">'+(partners.length?'<div class="heading"><span class="eyebrow">Our network</span><h2>Partner Institutions</h2><p>Institutions and organisations connected with Prosper SHS.</p></div><div class="cards" id="cms-partners"></div>':'')+(news.length?'<div class="heading" style="margin-top:48px"><span class="eyebrow">Stay informed</span><h2>Latest News & Updates</h2></div><div class="cards" id="cms-news"></div>':'')+'</div>';
+   const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);else document.getElementById("app")?.appendChild(section);
+   const p=section.querySelector("#cms-partners");if(p)p.innerHTML=partners.map(x=>'<article class="card"><div class="card-body"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Institution website ↗</a>':'')+'</div></article>').join("");
+   const n=section.querySelector("#cms-news");if(n)n.innerHTML=news.map(x=>'<article class="card"><div class="card-body"><span class="eyebrow">'+esc((x.body||"").split(" — ")[0])+'</span><h3>'+esc(x.title)+'</h3><p>'+esc((x.body||"").split(" — ").slice(1).join(" — "))+'</p>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Read more ↗</a>':'')+'</div></article>').join("");
+  }
+ }catch(e){console.warn("Prosper SHS live content unavailable; static content remains visible.",e)}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
