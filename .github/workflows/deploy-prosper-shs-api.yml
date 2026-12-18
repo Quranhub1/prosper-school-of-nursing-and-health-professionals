@@ -1,0 +1,42 @@
+name: Deploy Prosper SHS API
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "cloudflare/worker/**"
+      - "cloudflare/migrations/**"
+      - ".github/workflows/deploy-prosper-shs-api.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prosper-shs-api-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Apply D1 migrations and deploy Worker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Apply production D1 migrations
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: dc29158804c3f145933cb45202ab5655
+          workingDirectory: cloudflare/worker
+          command: d1 migrations apply prosper-shs-cms --remote
+
+      - name: Deploy production Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: dc29158804c3f145933cb45202ab5655
+          workingDirectory: cloudflare/worker
+          command: deploy
