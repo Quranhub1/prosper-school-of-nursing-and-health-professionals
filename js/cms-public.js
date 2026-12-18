@@ -4,6 +4,7 @@ const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const imageSrc=image=>{if(!image)return "";if(/^https?:\/\//i.test(image))return image;if(image.startsWith("/api/media/"))return API+image;const path=image.replace(/^\/+/, "").replace(/^static:/, "");return "https://cdn.jsdelivr.net/gh/Quranhub1/psnms@main/"+path;};
 function installImageFallback(){if(window.__prosperImageFallback)return;window.__prosperImageFallback=true;document.addEventListener("error",event=>{const img=event.target;if(!(img instanceof HTMLImageElement)||img.dataset.fallbackAttempted)return;const src=img.currentSrc||img.src;if(src.includes("cdn.jsdelivr.net/gh/Quranhub1/psnms@main/")){img.dataset.fallbackAttempted="1";img.src=src.replace("https://cdn.jsdelivr.net/gh/Quranhub1/psnms@main/","https://raw.githubusercontent.com/Quranhub1/psnms/main/");}},true);}
 async function init(){
+ installImageFallback();
  try{
   const response=await fetch(API+"/api/public/content",{headers:{"Accept":"application/json"}});
   if(!response.ok)return;
