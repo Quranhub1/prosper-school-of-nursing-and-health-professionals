@@ -107,6 +107,26 @@ export default {
         }
       }
 
+      if (path === "/api/public/records" && request.method === "GET") {
+        const type = cleanText(url.searchParams.get("type"), 40);
+        const publicTypes = new Set(["staff","alumni","courses","events","documents","notifications"]);
+        if (!publicTypes.has(type)) return fail("This public record type is not available.", 400, headers);
+        const rows = await env.DB.prepare("SELECT title,reference,status,payload_json FROM school_records WHERE record_type=? AND status='published' ORDER BY updated_at DESC LIMIT 300").bind(type).all();
+        const today = new Date().toISOString().slice(0, 10);
+        const records = rows.results.map(row => {
+          let details = {};
+          try { details = JSON.parse(row.payload_json || "{}"); } catch (error) {}
+          if (type === "staff") return { title: row.title, position: details.position || "", department: details.department || "", bio: details.bio || "", email: details.public_email === "yes" ? (details.email || "") : "", phone: details.public_phone === "yes" ? (details.phone || "") : "" };
+          if (type === "alumni") return { title: row.title, qualification: details.qualification || "", graduation_year: details.graduation_year || "", bio: details.bio || "", email: details.consent_to_contact === "yes" ? (details.email || "") : "" };
+          if (type === "courses") return { title: row.title, code: details.code || "", programme: details.programme || "", level: details.level || "", duration: details.duration || "", entry_requirements: details.entry_requirements || "" };
+          if (type === "events") return { title: row.title, event_date: details.event_date || "", venue: details.venue || "", description: details.description || "", audience: details.audience || "" };
+          if (type === "documents") return details.access_level === "public" && /^https:\/\//i.test(details.url || "") ? { title: row.title, category: details.category || "", description: details.description || "", url: details.url } : null;
+          if (type === "notifications") return (!details.expiry_date || details.expiry_date >= today) ? { title: row.title, message: details.message || "", audience: details.audience || "", publish_date: details.publish_date || "" } : null;
+          return null;
+        }).filter(Boolean);
+        return json({ records }, 200, { "Cache-Control": "public, max-age=60, s-maxage=300", ...headers });
+      }
+
       if (path === "/api/portal/login" && request.method === "POST") {
         const ip = request.headers.get("CF-Connecting-IP") || "unknown";
         if (!await limited(env, "portal-login:" + ip, 8)) return fail("Too many login attempts. Try again in 15 minutes.", 429, headers);
