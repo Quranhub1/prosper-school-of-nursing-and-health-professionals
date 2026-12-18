@@ -29,9 +29,21 @@ async function init(){
   const managedImages=items.filter(x=>x.type==="news"&&x.group_key==="site-images"&&x.image);
   managedImages.forEach(item=>{const target=document.querySelector('[data-image-slot="'+CSS.escape(item.title)+'"]');if(target){target.src=imageSrc(item.image);target.alt=item.title.replace(/[-]/g," ");const tag=target.parentElement&&target.parentElement.querySelector(".sample-tag");if(tag)tag.remove();}});
   document.querySelectorAll("[data-image-slot]").forEach(target=>{if(!target.getAttribute("src")){target.hidden=true;const wrapper=target.closest(".card-top,.visual,.tile");if(wrapper)wrapper.hidden=true;}});
-  const gallery=items.filter(x=>x.type==="news"&&x.group_key==="gallery"&&x.image);
+  const page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
   const galleryRoot=document.querySelector(".gallery");
-  if(galleryRoot&&gallery.length) galleryRoot.innerHTML=gallery.map(x=>'<div class="tile"><img loading="lazy" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"><span>'+esc(x.title)+' <small>'+esc(x.body)+'</small></span></div>').join("");
+  if(galleryRoot&&page==="gallery.html"){
+   const galleryItems=items.filter(x=>x.image&&((x.type==="news"&&x.group_key==="gallery")||(x.type==="slides"&&["campus","student-life","facilities"].includes(x.group_key))));
+   const uniqueGallery=[...new Map(galleryItems.map(x=>[x.id||x.group_key+"-"+x.title,x])).values()];
+   if(uniqueGallery.length){
+    galleryRoot.classList.add("cms-gallery-grid");
+    galleryRoot.innerHTML=uniqueGallery.map(x=>'<article class="gallery-card"><div class="gallery-card-image"><img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="gallery-card-copy"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body||"Prosper SHS campus and learning.")+'</p></div></article>').join("");
+   }else{
+    galleryRoot.innerHTML='<div class="gallery-empty"><h3>Gallery images are being prepared</h3><p>Please check back shortly.</p></div>';
+   }
+  }else if(galleryRoot){
+   const gallery=items.filter(x=>x.type==="news"&&x.group_key==="gallery"&&x.image);
+   if(gallery.length)galleryRoot.innerHTML=gallery.map(x=>'<div class="tile"><img loading="lazy" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"><span>'+esc(x.title)+' <small>'+esc(x.body)+'</small></span></div>').join("");
+  }
   const page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
   const pageGroups={
    "index.html":["admissions","campus","student-life","facilities"],
