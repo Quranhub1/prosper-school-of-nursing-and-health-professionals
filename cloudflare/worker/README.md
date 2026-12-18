@@ -1,6 +1,6 @@
-# Prosper SHS CMS API
+# St. Prosper College of Health Sciences CMS API
 
-Cloudflare Worker API for the Prosper SHS public website and administrator dashboard.
+Cloudflare Worker API for the St. Prosper College public website and administrator dashboard.
 
 ## Resources
 - Worker: `prosper-shs-api`
