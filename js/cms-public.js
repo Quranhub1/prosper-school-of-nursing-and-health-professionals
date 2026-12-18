@@ -38,7 +38,7 @@ async function init(){
    if(uniqueGallery.length){
     galleryRoot.classList.add("cms-gallery-grid");
     galleryRoot.insertAdjacentHTML("beforeend",uniqueGallery.map(x=>'<article class="gallery-card"><div class="gallery-card-image"><img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="gallery-card-copy"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body||"St. Prosper College of Health Sciences campus and learning.")+'</p></div></article>').join(""));
-   }else{
+   }else if(!galleryRoot.querySelector(".gallery-photo")){
     galleryRoot.innerHTML='<div class="gallery-empty"><h3>Gallery images are being prepared</h3><p>Please check back shortly.</p></div>';
    }
   }else if(galleryRoot){
