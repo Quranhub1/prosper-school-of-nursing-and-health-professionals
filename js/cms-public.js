@@ -49,7 +49,7 @@ async function init(){
   const schoolLocation=items.find(x=>x.type==="news"&&x.group_key==="school-location"&&x.published!==0);
   if(schoolLocation&&["contact.html","index.html"].includes(page)){
    const address=schoolLocation.title||"",directions=schoolLocation.url||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address));
-   const coords=(directions.match(/[?&]query=(-?\\d+(?:\\.\\d+)?)(?:%2C|,)(-?\\d+(?:\\.\\d+)?)/i)||[]);
+   const coords=(directions.match(/[?&]query=(-?\d+(?:\.\d+)?)(?:%2C|,)(-?\d+(?:\.\d+)?)/i)||[]);
    const pin=coords.length?coords[1]+","+coords[2]:address,embed="https://www.google.com/maps?q="+encodeURIComponent(pin)+"&output=embed";
    const section=document.createElement("section");section.className="section cms-school-location";section.id="school-location";
    section.innerHTML='<div class="container"><div class="heading"><span class="eyebrow">Find us</span><h2>Our Location</h2><p>'+esc(address)+'</p>'+(schoolLocation.body?'<p>'+esc(schoolLocation.body)+'</p>':'')+'</div><div class="cms-school-map"><iframe title="Google Map showing Prosper SHS location" src="'+embed+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><div class="actions" style="justify-content:center;margin-top:18px"><a class="btn primary" href="'+esc(directions)+'" target="_blank" rel="noopener noreferrer">Get directions on Google Maps ↗</a></div></div>';
