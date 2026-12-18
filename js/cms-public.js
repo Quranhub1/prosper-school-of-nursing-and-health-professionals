@@ -47,7 +47,7 @@ async function init(){
   }
   const page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
   const schoolLocation=items.find(x=>x.type==="news"&&x.group_key==="school-location"&&x.published!==0);
-  if(schoolLocation&&["contact.html","index.html"].includes(page)){
+  if(schoolLocation&&["contact.html","index.html"].includes(page)&&!document.getElementById("school-location")){
    const address=schoolLocation.title||"",directions=schoolLocation.url||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address));
    const coords=(directions.match(/[?&]query=(-?\d+(?:\.\d+)?)(?:%2C|,)(-?\d+(?:\.\d+)?)/i)||[]);
    const pin=coords.length?coords[1]+","+coords[2]:address,embed="https://www.google.com/maps?q="+encodeURIComponent(pin)+"&output=embed";
