@@ -8,10 +8,12 @@ The new migration is `0004_school_management.sql`. It adds school records, stude
 
 ## Administrator access
 
-1. Sign in to the existing administration portal at `admin.html`.
-2. Select **School management** to open `management.html`.
-3. Use the existing administrator username and password. The management page uses the same Worker authentication service.
-4. Create student and staff profiles for internal school administration. No student portal accounts are issued.
+1. Open the Admin Portal directly: https://quranhub1.github.io/psnms/admin.html
+2. Sign in with the existing authorised administrator account.
+3. Select **School management** to open `management.html`.
+4. The management page uses the same Worker authentication service.
+
+The Admin Portal is a GitHub Pages frontend. Its CMS and management functions require the separate Cloudflare Worker API to be online and reachable. If the page opens but displays **Offline**, that indicates an API/connectivity issue rather than an incorrect Admin Portal URL. Check the Worker deployment, Worker logs, CORS allowlist and browser network response. Do not publish administrator credentials or Worker secrets in repository files.
 
 ## Student and staff records
 
@@ -36,7 +38,7 @@ Records in the staff directory, alumni, events and public document centre appear
 - Staff contact details appear only when the relevant public-contact field is set to `yes`.
 - Alumni contact information appears only when consent to contact is `yes`.
 - Documents appear in the public Document Centre only when Access level is `public` and the URL is HTTPS.
-- Published notices are shown in the public school information pages and student/staff portal.
+- Published notices are shown in the public school information pages.
 
 The E-Library remains a deliberately small landing page. It does not host copied or unlicensed textbooks. Add only links to resources the school is authorised to share.
 
@@ -54,7 +56,6 @@ A scheduled Worker task creates a JSON data snapshot daily at 02:00 UTC in the e
 - Notices are published on the public website; automatic SMS, email and WhatsApp delivery is not configured.
 - Student portal access is disabled. Administrator access remains available.
 - The school must verify programme structures, fee schedules, grading rules, placement partners, staff publication permissions and retention policies before entering live records.
-
 
 ## Removed public services
 
