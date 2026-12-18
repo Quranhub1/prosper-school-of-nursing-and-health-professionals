@@ -132,7 +132,7 @@ export default {
           if (type === "courses") return { title: row.title, code: details.code || "", programme: details.programme || "", level: details.level || "", duration: details.duration || "", entry_requirements: details.entry_requirements || "" };
           if (type === "events") return { title: row.title, event_date: details.event_date || "", venue: details.venue || "", description: details.description || "", audience: details.audience || "" };
           if (type === "documents") return details.access_level === "public" && /^https:\/\//i.test(details.url || "") ? { title: row.title, category: details.category || "", description: details.description || "", url: details.url } : null;
-          if (type === "notifications") return (!details.expiry_date || details.expiry_date >= today) ? { title: row.title, message: details.message || "", audience: details.audience || "", publish_date: details.publish_date || "" } : null;
+          if (type === "notifications") return ((!details.audience || ["public","all"].includes(details.audience)) && (!details.expiry_date || details.expiry_date >= today)) ? { title: row.title, message: details.message || "", audience: details.audience || "", publish_date: details.publish_date || "" } : null;
           return null;
         }).filter(Boolean);
         return json({ records }, 200, { "Cache-Control": "public, max-age=60, s-maxage=300", ...headers });
@@ -164,7 +164,8 @@ export default {
         const type = portalUser.role === "student" ? "students" : "staff";
         const profile = await env.DB.prepare("SELECT id,title,reference,status,payload_json FROM school_records WHERE record_type=? AND reference=? LIMIT 1").bind(type, portalUser.linked_reference).first();
         const rows = await env.DB.prepare("SELECT id,record_type,title,reference,status,payload_json,created_at,updated_at FROM school_records WHERE (owner_id=? OR (record_type='notifications' AND status='published')) AND record_type<>? ORDER BY updated_at DESC LIMIT 300").bind(portalUser.linked_reference, type).all();
-        return json({ user: { username: portalUser.username, role: portalUser.role }, profile: profile ? { ...profile, details: JSON.parse(profile.payload_json || "{}"), payload_json: undefined } : null, records: rows.results.map(row => ({ ...row, details: JSON.parse(row.payload_json || "{}"), payload_json: undefined })) }, 200, headers);
+        const visibleRecords = rows.results.filter(row => { if (row.record_type !== "notifications") return true; let details = {}; try { details = JSON.parse(row.payload_json || "{}"); } catch (error) {} const audience = details.audience || "all"; return audience === "all" || audience === (portalUser.role === "student" ? "students" : "staff"); });
+        return json({ user: { username: portalUser.username, role: portalUser.role }, profile: profile ? { ...profile, details: JSON.parse(profile.payload_json || "{}"), payload_json: undefined } : null, records: visibleRecords.map(row => ({ ...row, details: JSON.parse(row.payload_json || "{}"), payload_json: undefined })) }, 200, headers);
       }
       if (path === "/api/portal/password" && request.method === "POST") {
         const portalUser = await portalAuth(request, env);
