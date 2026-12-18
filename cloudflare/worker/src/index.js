@@ -3,6 +3,7 @@ const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const CONTENT_TYPES = new Set(["slides", "partners", "news"]);
 const CAROUSEL_GROUPS = new Set(["home", "admissions", "campus", "student-life", "facilities"]);
 const ADMISSION_STATUSES = new Set(["pending", "verified", "approved", "rejected"]);
+const SCHOOL_RECORD_TYPES = new Set(["students","staff","courses","terms","enrolments","assessments","results","attendance","timetable","fees","clinical_placements","skills_assessments","alumni","events","documents","notifications"]);
 
 const cors = (request, env) => {
   const origin = request.headers.get("Origin") || "";
@@ -51,6 +52,17 @@ async function limited(env, key, max = 8) {
   }
   return true;
 }
+async function portalAuth(request, env) {
+  const header = request.headers.get("Authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token || token.length < 30) return null;
+  return await env.DB.prepare("SELECT portal_users.id,portal_users.username,portal_users.role,portal_users.linked_reference FROM portal_sessions JOIN portal_users ON portal_users.id=portal_sessions.user_id WHERE portal_sessions.token_hash=? AND portal_sessions.expires_at>? AND portal_users.active=1")
+    .bind(await digest(token), Math.floor(Date.now() / 1000)).first();
+}
+async function writeAudit(env, actor, action, entityType, entityId, details = "") {
+  await env.DB.prepare("INSERT INTO audit_logs(id,actor,action,entity_type,entity_id,details) VALUES(?,?,?,?,?,?)")
+    .bind(crypto.randomUUID(), cleanText(actor, 100), cleanText(action, 80), cleanText(entityType, 80), cleanText(entityId, 120), cleanText(details, 2000)).run();
+}
 async function auth(request, env) {
   const header = request.headers.get("Authorization") || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
@@ -93,6 +105,47 @@ export default {
           console.error("Public content query failed:", error);
           return fail("Content service is not ready. Apply the latest database migration.", 503, headers);
         }
+      }
+
+      if (path === "/api/portal/login" && request.method === "POST") {
+        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+        if (!await limited(env, "portal-login:" + ip, 8)) return fail("Too many login attempts. Try again in 15 minutes.", 429, headers);
+        const body = await request.json().catch(() => null);
+        if (!body) return fail("Invalid login details.", 400, headers);
+        const username = cleanText(body.username, 50);
+        const password = String(body.password || "");
+        const row = await env.DB.prepare("SELECT id,username,role,linked_reference,password_salt,password_hash FROM portal_users WHERE username=? AND active=1").bind(username).first();
+        const hash = row ? await passwordHash(password, row.password_salt) : await passwordHash(password, "c2FtcGxlLXNhbHQ");
+        if (!row || hash !== row.password_hash) return fail("Incorrect username or password, or account is inactive.", 401, headers);
+        const token = b64(crypto.getRandomValues(new Uint8Array(32)));
+        const expires = Math.floor(Date.now() / 1000) + 8 * 60 * 60;
+        await env.DB.prepare("INSERT INTO portal_sessions(token_hash,user_id,expires_at) VALUES(?,?,?)").bind(await digest(token), row.id, expires).run();
+        return json({ token, expiresAt: expires, username: row.username, role: row.role }, 200, headers);
+      }
+      if (path === "/api/portal/logout" && request.method === "POST") {
+        const token = (request.headers.get("Authorization") || "").replace(/^Bearer /, "");
+        if (token) await env.DB.prepare("DELETE FROM portal_sessions WHERE token_hash=?").bind(await digest(token)).run();
+        return json({ ok: true }, 200, headers);
+      }
+      if (path === "/api/portal/me" && request.method === "GET") {
+        const portalUser = await portalAuth(request, env);
+        if (!portalUser) return fail("Portal sign-in required.", 401, headers);
+        const type = portalUser.role === "student" ? "students" : "staff";
+        const profile = await env.DB.prepare("SELECT id,title,reference,status,payload_json FROM school_records WHERE record_type=? AND reference=? LIMIT 1").bind(type, portalUser.linked_reference).first();
+        const rows = await env.DB.prepare("SELECT id,record_type,title,reference,status,payload_json,created_at,updated_at FROM school_records WHERE owner_id=? AND record_type<>? ORDER BY updated_at DESC LIMIT 300").bind(portalUser.linked_reference, type).all();
+        return json({ user: { username: portalUser.username, role: portalUser.role }, profile: profile ? { ...profile, details: JSON.parse(profile.payload_json || "{}"), payload_json: undefined } : null, records: rows.results.map(row => ({ ...row, details: JSON.parse(row.payload_json || "{}"), payload_json: undefined })) }, 200, headers);
+      }
+      if (path === "/api/portal/password" && request.method === "POST") {
+        const portalUser = await portalAuth(request, env);
+        if (!portalUser) return fail("Portal sign-in required.", 401, headers);
+        const body = await request.json().catch(() => null);
+        const password = String(body?.password || "");
+        if (password.length < 12 || password.length > 200) return fail("Use a password of at least 12 characters.", 400, headers);
+        const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+        const hash = await passwordHash(password, salt);
+        await env.DB.prepare("UPDATE portal_users SET password_salt=?,password_hash=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(salt, hash, portalUser.id).run();
+        await env.DB.prepare("DELETE FROM portal_sessions WHERE user_id=?").bind(portalUser.id).run();
+        return json({ ok: true, message: "Password updated. Sign in again with your new password." }, 200, headers);
       }
 
       if (path === "/api/public/admissions" && request.method === "POST") {
@@ -184,6 +237,101 @@ export default {
         const user = await auth(request, env);
         if (!user) return fail("Administrator sign-in required.", 401, headers);
 
+        if (path === "/api/admin/overview" && request.method === "GET") {
+          const counts = await env.DB.prepare("SELECT record_type,COUNT(*) AS total FROM school_records GROUP BY record_type").all();
+          const admissions = await env.DB.prepare("SELECT status,COUNT(*) AS total FROM admissions GROUP BY status").all();
+          const enquiries = await env.DB.prepare("SELECT status,COUNT(*) AS total FROM enquiries GROUP BY status").all();
+          const users = await env.DB.prepare("SELECT role,COUNT(*) AS total FROM portal_users WHERE active=1 GROUP BY role").all();
+          return json({ records: counts.results, admissions: admissions.results, enquiries: enquiries.results, portalUsers: users.results }, 200, headers);
+        }
+        if (path === "/api/admin/records" && request.method === "GET") {
+          const type = cleanText(url.searchParams.get("type"), 40);
+          if (!SCHOOL_RECORD_TYPES.has(type)) return fail("Choose a valid school record type.", 400, headers);
+          const rows = await env.DB.prepare("SELECT id,record_type,title,reference,owner_id,status,payload_json,created_at,updated_at FROM school_records WHERE record_type=? ORDER BY updated_at DESC LIMIT 1000").bind(type).all();
+          return json({ records: rows.results.map(row => ({ ...row, details: JSON.parse(row.payload_json || "{}"), payload_json: undefined })) }, 200, headers);
+        }
+        if (path === "/api/admin/records" && request.method === "POST") {
+          const body = await request.json().catch(() => null);
+          if (!body || !SCHOOL_RECORD_TYPES.has(body.type)) return fail("Choose a valid school record type.", 400, headers);
+          const title = cleanText(body.title, 180), reference = cleanText(body.reference, 100), ownerId = cleanText(body.owner_id, 100), status = cleanText(body.status || "active", 40);
+          const details = body.details && typeof body.details === "object" && !Array.isArray(body.details) ? JSON.stringify(body.details) : "{}";
+          if (!title) return fail("A record title is required.", 400, headers);
+          if (details.length > 12000) return fail("Record details are too large.", 413, headers);
+          if (["students","staff"].includes(body.type) && !reference) return fail("Student or staff reference number is required.", 400, headers);
+          if (["results","attendance","timetable","fees","clinical_placements","skills_assessments","enrolments"].includes(body.type) && !ownerId) return fail("Link this record to a student or staff reference.", 400, headers);
+          const id = crypto.randomUUID();
+          await env.DB.prepare("INSERT INTO school_records(id,record_type,title,reference,owner_id,status,payload_json,created_by) VALUES(?,?,?,?,?,?,?,?)").bind(id, body.type, title, reference, ownerId, status, details, user.username).run();
+          await writeAudit(env, user.username, "create", body.type, id, title + (reference ? " [" + reference + "]" : ""));
+          return json({ ok: true, id }, 201, headers);
+        }
+        const schoolRecordMatch = path.match(/^\\/api\\/admin\\/records\\/([a-zA-Z0-9-]+)$/);
+        if (schoolRecordMatch && request.method === "PATCH") {
+          const body = await request.json().catch(() => null);
+          const current = await env.DB.prepare("SELECT * FROM school_records WHERE id=?").bind(schoolRecordMatch[1]).first();
+          if (!body || !current) return fail("Record not found or update is invalid.", 404, headers);
+          const title = cleanText(body.title ?? current.title, 180), reference = cleanText(body.reference ?? current.reference, 100), ownerId = cleanText(body.owner_id ?? current.owner_id, 100), status = cleanText(body.status ?? current.status, 40);
+          let details = current.payload_json || "{}";
+          if (body.details !== undefined) { if (!body.details || typeof body.details !== "object" || Array.isArray(body.details)) return fail("Details must be a JSON object.", 400, headers); details = JSON.stringify(body.details); }
+          if (!title || details.length > 12000) return fail("Enter a title and keep details below 12 KB.", 400, headers);
+          await env.DB.prepare("UPDATE school_records SET title=?,reference=?,owner_id=?,status=?,payload_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(title, reference, ownerId, status, details, current.id).run();
+          await writeAudit(env, user.username, "update", current.record_type, current.id, title);
+          return json({ ok: true }, 200, headers);
+        }
+        if (schoolRecordMatch && request.method === "DELETE") {
+          const current = await env.DB.prepare("SELECT record_type,title FROM school_records WHERE id=?").bind(schoolRecordMatch[1]).first();
+          if (!current) return fail("Record not found.", 404, headers);
+          await env.DB.prepare("DELETE FROM school_records WHERE id=?").bind(schoolRecordMatch[1]).run();
+          await writeAudit(env, user.username, "delete", current.record_type, schoolRecordMatch[1], current.title);
+          return json({ ok: true }, 200, headers);
+        }
+        if (path === "/api/admin/portal-users" && request.method === "GET") {
+          const rows = await env.DB.prepare("SELECT id,username,role,linked_reference,active,created_at,updated_at FROM portal_users ORDER BY created_at DESC LIMIT 1000").all();
+          return json({ users: rows.results }, 200, headers);
+        }
+        if (path === "/api/admin/portal-users" && request.method === "POST") {
+          const body = await request.json().catch(() => null);
+          const username = cleanText(body?.username, 50), role = cleanText(body?.role, 20), linked = cleanText(body?.linked_reference, 100), password = String(body?.password || "");
+          if (!/^[a-zA-Z0-9._-]{4,50}$/.test(username) || !["student","staff"].includes(role) || !linked || password.length < 12 || password.length > 200) return fail("Provide a valid username, role, linked student/staff reference and a password of at least 12 characters.", 400, headers);
+          const expectedType = role === "student" ? "students" : "staff";
+          const linkedRecord = await env.DB.prepare("SELECT id FROM school_records WHERE record_type=? AND reference=? LIMIT 1").bind(expectedType, linked).first();
+          if (!linkedRecord) return fail("Create the linked student or staff record before creating this account.", 404, headers);
+          const salt = b64(crypto.getRandomValues(new Uint8Array(16))), hash = await passwordHash(password, salt), id = crypto.randomUUID();
+          await env.DB.prepare("INSERT INTO portal_users(id,username,role,linked_reference,password_salt,password_hash) VALUES(?,?,?,?,?,?)").bind(id, username, role, linked, salt, hash).run();
+          await writeAudit(env, user.username, "create", "portal_user", id, username + " (" + role + ")");
+          return json({ ok: true, id }, 201, headers);
+        }
+        const portalUserMatch = path.match(/^\\/api\\/admin\\/portal-users\\/([a-zA-Z0-9-]+)$/);
+        if (portalUserMatch && request.method === "PATCH") {
+          const body = await request.json().catch(() => null);
+          const active = body?.active === false ? 0 : 1;
+          const row = await env.DB.prepare("SELECT id,username FROM portal_users WHERE id=?").bind(portalUserMatch[1]).first();
+          if (!row) return fail("Portal account not found.", 404, headers);
+          if (body?.password) {
+            const password = String(body.password);
+            if (password.length < 12 || password.length > 200) return fail("Password must contain at least 12 characters.", 400, headers);
+            const salt = b64(crypto.getRandomValues(new Uint8Array(16))), hash = await passwordHash(password, salt);
+            await env.DB.prepare("UPDATE portal_users SET active=?,password_salt=?,password_hash=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(active, salt, hash, row.id).run();
+          } else await env.DB.prepare("UPDATE portal_users SET active=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(active, row.id).run();
+          if (!active) await env.DB.prepare("DELETE FROM portal_sessions WHERE user_id=?").bind(row.id).run();
+          await writeAudit(env, user.username, active ? "update" : "deactivate", "portal_user", row.id, row.username);
+          return json({ ok: true }, 200, headers);
+        }
+        if (path === "/api/admin/audit" && request.method === "GET") {
+          const rows = await env.DB.prepare("SELECT actor,action,entity_type,entity_id,details,created_at FROM audit_logs ORDER BY created_at DESC LIMIT 300").all();
+          return json({ logs: rows.results }, 200, headers);
+        }
+        if (path === "/api/admin/backups" && request.method === "GET") {
+          const result = await env.MEDIA.list({ prefix: "backups/", limit: 50 });
+          return json({ backups: result.objects.map(object => ({ key: object.key, size: object.size, uploaded: object.uploaded })) }, 200, headers);
+        }
+        const backupMatch = path.match(/^\\/api\\/admin\\/backups\\/(.+)$/);
+        if (backupMatch && request.method === "GET") {
+          const key = decodeURIComponent(backupMatch[1]);
+          if (!key.startsWith("backups/") || key.includes("..")) return fail("Invalid backup key.", 400, headers);
+          const object = await env.MEDIA.get(key);
+          if (!object) return fail("Backup not found.", 404, headers);
+          return new Response(object.body, { headers: { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": "attachment; filename=prosper-shs-backup.json", "Cache-Control": "no-store", ...headers } });
+        }
         if (path === "/api/admin/content" && request.method === "GET") {
           return json({ content: await adminContent(env) }, 200, headers);
         }
@@ -310,6 +458,7 @@ export default {
       const media = path.match(/^\/api\/media\/(.+)$/);
       if (media && request.method === "GET") {
         const key = decodeURIComponent(media[1]);
+        if (key.startsWith("backups/")) return new Response("Not found", { status: 404 });
         const object = await env.MEDIA.get(key);
         if (!object) return new Response("Not found", { status: 404 });
         const responseHeaders = new Headers();
@@ -324,5 +473,24 @@ export default {
       console.error("Prosper SHS API error:", error?.stack || error);
       return fail("Internal server error. Check Worker logs.", 500, headers);
     }
+  },
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil((async () => {
+      const [records, admissions, enquiries, admissionHistory, enquiryHistory] = await Promise.all([
+        env.DB.prepare("SELECT * FROM school_records ORDER BY record_type,reference LIMIT 10000").all(),
+        env.DB.prepare("SELECT * FROM admissions ORDER BY created_at DESC LIMIT 5000").all(),
+        env.DB.prepare("SELECT * FROM enquiries ORDER BY created_at DESC LIMIT 5000").all(),
+        env.DB.prepare("SELECT * FROM admission_status_history ORDER BY created_at DESC LIMIT 10000").all(),
+        env.DB.prepare("SELECT * FROM enquiry_status_history ORDER BY created_at DESC LIMIT 10000").all()
+      ]);
+      const createdAt = new Date().toISOString();
+      const key = "backups/prosper-shs-" + createdAt.replace(/[:.]/g, "-") + ".json";
+      const backup = { schema: 1, createdAt, records: records.results, admissions: admissions.results, enquiries: enquiries.results, admissionHistory: admissionHistory.results, enquiryHistory: enquiryHistory.results };
+      await env.MEDIA.put(key, JSON.stringify(backup), { httpMetadata: { contentType: "application/json", cacheControl: "private, no-store" } });
+      await writeAudit(env, "system:scheduled-backup", "backup", "database", key, "Automatic daily backup");
+      const old = await env.MEDIA.list({ prefix: "backups/", limit: 1000 });
+      const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+      for (const object of old.objects) if (object.uploaded && object.uploaded.getTime() < cutoff) await env.MEDIA.delete(object.key);
+    })().catch(error => console.error("Scheduled backup failed:", error?.stack || error)));
   }
 };
