@@ -119,6 +119,26 @@ export default {
         return json({ ok: true, reference: "PSH-" + id.slice(0, 8).toUpperCase(), message: "Application enquiry received. The admissions team will review it." }, 201, headers);
       }
 
+      if (path === "/api/public/enquiries" && request.method === "POST") {
+        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+        if (!await limited(env, "enquiry:" + ip, 8)) return fail("Too many enquiries. Please try again later.", 429, headers);
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body !== "object") return fail("Invalid enquiry data.", 400, headers);
+        if (cleanText(body.website, 200)) return fail("Enquiry could not be accepted.", 400, headers);
+        const name = cleanText(body.name, 150);
+        const email = cleanText(body.email, 200).toLowerCase();
+        const phone = cleanText(body.phone, 40);
+        const subject = cleanText(body.subject, 180);
+        const message = cleanText(body.message, 3000);
+        if (name.length < 3 || !validEmail(email) || message.length < 5) return fail("Enter your name, a valid email address and a message.", 400, headers);
+        const id = crypto.randomUUID();
+        await env.DB.prepare("INSERT INTO enquiries(id,full_name,email,phone,subject,message,status) VALUES(?,?,?,?,?,?,?)")
+          .bind(id, name, email, phone, subject, message, "pending").run();
+        await env.DB.prepare("INSERT INTO enquiry_status_history(id,enquiry_id,from_status,to_status,admin_note,changed_by) VALUES(?,?,?,?,?,?)")
+          .bind(crypto.randomUUID(), id, "", "pending", "Enquiry received", "system").run();
+        return json({ ok: true, reference: "ENQ-" + id.slice(0, 8).toUpperCase(), message: "Your enquiry has been received." }, 201, headers);
+      }
+
       if (path === "/api/auth/setup" && request.method === "POST") {
         if (!env.BOOTSTRAP_TOKEN) return fail("Initial setup is disabled.", 404, headers);
         const supplied = request.headers.get("X-Setup-Token") || "";
@@ -241,6 +261,31 @@ export default {
             "INSERT INTO admission_status_history(id,application_id,from_status,to_status,admin_note,changed_by) VALUES(?,?,?,?,?,?)"
           ).bind(crypto.randomUUID(), admissionMatch[1], current.status, body.status, note, user.username).run();
           return json({ ok: true }, 200, headers);
+        }
+
+        if (path === "/api/admin/enquiries" && request.method === "GET") {
+          const rows = await env.DB.prepare("SELECT id,full_name,email,phone,subject,message,status,admin_note,created_at,updated_at FROM enquiries ORDER BY created_at DESC LIMIT 500").all();
+          return json({ enquiries: rows.results }, 200, headers);
+        }
+        if (path.startsWith("/api/admin/enquiries/")) {
+          const parts = path.split("/").filter(Boolean);
+          const isHistory = parts[4] === "history";
+          const enquiryId = parts[3];
+          if (isHistory && request.method === "GET") {
+            const rows = await env.DB.prepare("SELECT id,from_status,to_status,admin_note,changed_by,created_at FROM enquiry_status_history WHERE enquiry_id=? ORDER BY created_at DESC LIMIT 100").bind(enquiryId).all();
+            return json({ history: rows.results }, 200, headers);
+          }
+          if (!isHistory && request.method === "PATCH") {
+            const body = await request.json().catch(() => null);
+            const allowed = new Set(["pending", "reviewed", "responded", "closed"]);
+            if (!body || !allowed.has(body.status)) return fail("Choose a valid enquiry status.", 400, headers);
+            const current = await env.DB.prepare("SELECT status FROM enquiries WHERE id=?").bind(enquiryId).first();
+            if (!current) return fail("Enquiry not found.", 404, headers);
+            const note = cleanText(body.admin_note, 2000);
+            await env.DB.prepare("UPDATE enquiries SET status=?,admin_note=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(body.status, note, enquiryId).run();
+            await env.DB.prepare("INSERT INTO enquiry_status_history(id,enquiry_id,from_status,to_status,admin_note,changed_by) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(), enquiryId, current.status, body.status, note, user.username).run();
+            return json({ ok: true }, 200, headers);
+          }
         }
 
         if (path === "/api/admin/media" && request.method === "POST") {
