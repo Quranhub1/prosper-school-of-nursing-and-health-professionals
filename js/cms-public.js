@@ -46,6 +46,14 @@ async function init(){
    if(gallery.length)galleryRoot.innerHTML=gallery.map(x=>'<div class="tile"><img loading="lazy" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"><span>'+esc(x.title)+' <small>'+esc(x.body)+'</small></span></div>').join("");
   }
   const page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
+  const schoolLocation=items.find(x=>x.type==="news"&&x.group_key==="school-location");
+  if(schoolLocation&&["contact.html","index.html"].includes(page)){
+   const address=schoolLocation.title||"",query=encodeURIComponent(address),embed="https://www.google.com/maps?q="+query+"&output=embed";
+   const directions=schoolLocation.url||("https://www.google.com/maps/search/?api=1&query="+query);
+   const section=document.createElement("section");section.className="section cms-school-location";section.id="school-location";
+   section.innerHTML='<div class="container"><div class="heading"><span class="eyebrow">Find us</span><h2>Our Location</h2><p>'+esc(address)+'</p>'+(schoolLocation.body?'<p>'+esc(schoolLocation.body)+'</p>':'')+'</div><div class="cms-school-map"><iframe title="Google Map showing Prosper SHS location" src="'+embed+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><div class="actions" style="justify-content:center;margin-top:18px"><a class="btn primary" href="'+esc(directions)+'" target="_blank" rel="noopener noreferrer">Get directions on Google Maps ↗</a></div></div>';
+   const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);else document.getElementById("app")?.appendChild(section);
+  }
   const admissionsNotice=items.filter(x=>x.type==="news"&&x.group_key==="admissions-2027").slice(-1)[0];
   if(admissionsNotice&&["index.html","admissions.html","apply.html","news.html"].includes(page)){
    const main=document.querySelector("#main-content");
@@ -80,7 +88,7 @@ async function init(){
    section.querySelector(".cms-carousel-next").addEventListener("click",()=>track.scrollBy({left:Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
    const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);
   });
-  const partners=items.filter(x=>x.type==="partners"), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery"&&x.group_key!=="site-images"&&x.group_key!=="admissions-2027");
+  const partners=items.filter(x=>x.type==="partners"), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery"&&x.group_key!=="site-images"&&x.group_key!=="admissions-2027"&&x.group_key!=="school-location");
   if(partners.length||news.length){
    const section=document.createElement("section");section.className="section soft";section.id="live-school-updates";
    section.innerHTML='<div class="container">'+(partners.length?'<div class="heading"><span class="eyebrow">Our network</span><h2>Partner Institutions</h2><p>Institutions and organisations connected with Prosper SHS.</p></div><div class="cards" id="cms-partners"></div>':'')+(news.length?'<div class="heading" style="margin-top:48px"><span class="eyebrow">Stay informed</span><h2>Latest News & Updates</h2></div><div class="cards" id="cms-news"></div>':'')+'</div>';
