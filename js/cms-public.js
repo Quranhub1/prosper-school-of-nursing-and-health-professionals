@@ -28,7 +28,7 @@ async function init(){
    }
   }
   const managedImages=items.filter(x=>x.type==="news"&&x.group_key==="site-images"&&x.image);
-  managedImages.forEach(item=>{const target=document.querySelector('[data-image-slot="'+CSS.escape(item.title)+'"]');if(target){target.src=imageSrc(item.image);target.alt=item.title.replace(/[-]/g," ");const tag=target.parentElement&&target.parentElement.querySelector(".sample-tag");if(tag)tag.remove();}});
+  managedImages.forEach(item=>{document.querySelectorAll('[data-image-slot="'+CSS.escape(item.title)+'"]').forEach(target=>{target.src=imageSrc(item.image);target.alt=item.title.replace(/[-]/g," ");const tag=target.parentElement&&target.parentElement.querySelector(".sample-tag");if(tag)tag.remove();});});
   document.querySelectorAll("[data-image-slot]").forEach(target=>{if(!target.getAttribute("src")){target.hidden=true;const wrapper=target.closest(".card-top,.visual,.tile");if(wrapper)wrapper.hidden=true;}});
   const galleryPage=(location.pathname.split("/").pop()||"index.html").toLowerCase();
   const galleryRoot=document.querySelector(".gallery");
