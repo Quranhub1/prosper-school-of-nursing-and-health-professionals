@@ -89,7 +89,7 @@ async function init(){
    section.querySelector(".cms-carousel-next").addEventListener("click",()=>track.scrollBy({left:Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
    const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);
   });
-  const partners=items.filter(x=>x.type==="partners"&&x.published!==0&&x.image), homePartners=items.filter(x=>x.type==="home-partners"&&x.published!==0&&x.image), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery"&&x.group_key!=="site-images"&&x.group_key!=="admissions-2027"&&x.group_key!=="school-location");
+  const partners=items.filter(x=>x.type==="partners"&&x.group_key!=="homepage-partners"&&x.published!==0&&x.image), homePartners=items.filter(x=>x.type==="partners"&&x.group_key==="homepage-partners"&&x.published!==0&&x.image), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery"&&x.group_key!=="site-images"&&x.group_key!=="admissions-2027"&&x.group_key!=="school-location");
   const partnerRoot=document.getElementById("home-partner-images");
   if(partnerRoot)partnerRoot.innerHTML=homePartners.map(x=>'<article class="partner-image-card">'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Visit partner institution website">':'')+'<img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="Partner institution">'+(x.url?'</a>':'')+'</article>').join("");
   if(partners.length||news.length){
