@@ -263,3 +263,12 @@
   .feature i{font-size:18px;}
   .feature b{font-size:13px;line-height:1.2;}
 }
+
+
+/* Keep the homepage feature strip fully below the hero carousel on desktop. */
+@media(min-width:701px){
+  #main-content>.carousel-hero{margin-bottom:30px!important;}
+  #main-content>.container:has(>.features){padding-top:0!important;}
+  #main-content>.container>.features{margin-top:0!important;position:relative!important;z-index:3!important;padding:8px 14px!important;min-height:0!important;}
+  #main-content>.container>.features>.feature{min-height:42px!important;padding:5px 10px!important;align-items:center!important;}
+}
