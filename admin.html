@@ -103,6 +103,8 @@ input,textarea,select{width:100%;border:1px solid #cfd4dc;border-radius:8px;padd
 <div class="box"><h2>Current public location</h2><div class="items" id="school-location-current"></div></div>
 </section>
 <section class="panel" id="panel-announcements-events">
+<div class="box"><h2>Homepage announcement and event card images</h2><p class="muted">These are the three image cards under “Announcements and upcoming events” on the homepage. Manage their images here; the card headings, descriptions and Explore links remain unchanged.</p>
+<div class="items" id="news-resource-images-list"></div></div>
 <div class="box"><h2>Announcements</h2><p class="muted">Add and manage announcement cards, including their photographs. Published items appear on the public homepage and news area.</p>
 <form class="grid" data-managed-news-form="announcements"><div class="field full"><label>Announcement image</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></div><div class="field"><label>Headline</label><input name="title" maxlength="150" required></div><div class="field"><label>Publication date</label><input name="date" type="date"></div><div class="field full"><label>Related link (optional)</label><input name="url" type="url" placeholder="https://"></div><div class="field full"><label>Announcement text</label><textarea name="copy" maxlength="1000" required></textarea></div><div class="field full"><button class="btn">Add announcement</button></div></form></div>
 <div class="box"><h2>Manage announcements</h2><div class="items" id="announcements-list"></div></div>
@@ -328,7 +330,7 @@ async function loadContent(){
     renderSiteImages(rows.filter(item=>item.type==="news"&&item.group_key==="site-images"));
     renderPartnerList(rows.filter(item=>item.type==="partners"&&item.group_key!=="homepage-partners"),"partners-list");
     renderPartnerList(rows.filter(item=>item.type==="partners"&&item.group_key==="homepage-partners"),"homepage-partners-list");
-    renderManagedNews("announcements",rows.filter(item=>item.type==="news"&&item.group_key==="announcements"));renderManagedNews("upcoming-events",rows.filter(item=>item.type==="news"&&item.group_key==="upcoming-events"));renderAdmissionsNotices(rows.filter(item=>item.type==="news"&&item.group_key==="admissions-2027"));renderSchoolLocation(rows.filter(item=>item.type==="news"&&item.group_key==="school-location"));renderList("news-list",rows.filter(item=>item.type==="news"&&item.group_key!=="gallery"&&item.group_key!=="site-images"&&item.group_key!=="admissions-2027"&&item.group_key!=="school-location"&&item.group_key!=="announcements"&&item.group_key!=="upcoming-events"),false);
+    renderNewsResourceImages(rows.filter(item=>item.type==="news"&&item.group_key==="site-images"));renderManagedNews("announcements",rows.filter(item=>item.type==="news"&&item.group_key==="announcements"));renderManagedNews("upcoming-events",rows.filter(item=>item.type==="news"&&item.group_key==="upcoming-events"));renderAdmissionsNotices(rows.filter(item=>item.type==="news"&&item.group_key==="admissions-2027"));renderSchoolLocation(rows.filter(item=>item.type==="news"&&item.group_key==="school-location"));renderList("news-list",rows.filter(item=>item.type==="news"&&item.group_key!=="gallery"&&item.group_key!=="site-images"&&item.group_key!=="admissions-2027"&&item.group_key!=="school-location"&&item.group_key!=="announcements"&&item.group_key!=="upcoming-events"),false);
   }catch(error){$("connection").textContent="API error";console.error(error);alert(error.message);}
 }
 let siteImageRows=[];
@@ -446,6 +448,27 @@ function renderPartnerList(items,rootId){
   root.innerHTML=items.length?items.map(item=>'<article class="item" data-partner-item="'+esc(item.id)+'"><div class="item-head">'+(item.image?'<img class="thumb" src="'+esc(imageSrc(item.image))+'" alt="Partner institution image">':'<div class="thumb">No image</div>')+'<div class="item-main"><div class="field"><label>Admin label / institution name</label><input data-partner-title maxlength="150" value="'+esc(item.title)+'"></div><div class="field"><label>Website</label><input data-partner-url type="url" value="'+esc(item.url||"")+'" placeholder="https://"></div><div class="field"><label>Replace photograph</label><input data-partner-image type="file" accept="image/jpeg,image/png,image/webp"></div></div></div><div class="actions"><button class="btn" data-save-partner>Save partner</button><button class="btn danger" data-delete-item>Delete</button></div></article>').join(""):'<div class="empty">No partner institution images have been added.</div>';
   root.querySelectorAll("[data-save-partner]").forEach(button=>button.onclick=async function(){const card=button.closest("[data-partner-item]"),file=card.querySelector("[data-partner-image]").files[0];try{button.disabled=true;const body={title:card.querySelector("[data-partner-title]").value.trim(),url:card.querySelector("[data-partner-url]").value.trim()};if(file)body.media_key=await upload(file);await call("/api/admin/content/"+encodeURIComponent(card.dataset.partnerItem),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});await loadContent();}catch(error){alert(error.message);}finally{button.disabled=false;}});
   root.querySelectorAll("[data-delete-item]").forEach(button=>button.onclick=()=>deleteContent(button.closest("[data-partner-item]").dataset.partnerItem));
+}
+function renderNewsResourceImages(items){
+ const slots=[
+  {key:"news-resources-card-1",label:"Admissions notices"},
+  {key:"news-resources-card-2",label:"Academic calendar"},
+  {key:"news-resources-card-3",label:"School events"}
+ ];
+ const root=$("news-resource-images-list");
+ root.innerHTML=slots.map(slot=>{
+  const item=items.find(row=>row.title===slot.key),id=item?item.id:"";
+  return '<article class="item" data-news-resource-slot="'+slot.key+'" data-news-resource-id="'+esc(id)+'"><div class="item-head">'+(item&&item.image?'<img class="thumb" src="'+esc(imageSrc(item.image))+'" alt="'+esc(slot.label)+' image">':'<div class="thumb">No image</div>')+'<div class="item-main"><h3>'+slot.label+'</h3><p>Homepage: Announcements and upcoming events</p><div class="field"><label>'+(item?"Replace image":"Upload image")+'</label><input data-news-resource-file type="file" accept="image/jpeg,image/png,image/webp"></div></div></div><div class="actions"><button class="btn" data-save-news-resource>'+(item?"Save image":"Upload image")+'</button></div></article>';
+ }).join("");
+ root.querySelectorAll("[data-save-news-resource]").forEach(button=>button.onclick=async function(){
+  const card=button.closest("[data-news-resource-slot]"),file=card.querySelector("[data-news-resource-file]").files[0];
+  if(!file){alert("Choose an image first.");return;}
+  try{button.disabled=true;const key=await upload(file),id=card.dataset.newsResourceId;
+   if(id)await call("/api/admin/content/"+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({media_key:key})});
+   else await addContent("news",card.dataset.newsResourceSlot,"Managed homepage announcement and event card image","",key,"site-images");
+   await loadContent();
+  }catch(error){alert(error.message);}finally{button.disabled=false;}
+ });
 }
 function renderManagedNews(group,items){
  const root=$(group==="announcements"?"announcements-list":"upcoming-events-list");
