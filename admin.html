@@ -315,7 +315,7 @@ async function loadContent(){
     ["home","admissions","campus","student-life","facilities"].forEach(group=>renderCarousel(group,rows.filter(item=>item.type==="slides"&&(item.group_key||"home")===group)));
     renderList("gallery-list",rows.filter(item=>item.type==="news"&&item.group_key==="gallery"),true);
     renderSiteImages(rows.filter(item=>item.type==="news"&&item.group_key==="site-images"));
-    renderList("partners-list",rows.filter(item=>item.type==="partners"),false);
+    renderPartnerList(rows.filter(item=>item.type==="partners"));
     renderAdmissionsNotices(rows.filter(item=>item.type==="news"&&item.group_key==="admissions-2027"));renderSchoolLocation(rows.filter(item=>item.type==="news"&&item.group_key==="school-location"));renderList("news-list",rows.filter(item=>item.type==="news"&&item.group_key!=="gallery"&&item.group_key!=="site-images"&&item.group_key!=="admissions-2027"&&item.group_key!=="school-location"),false);
   }catch(error){$("connection").textContent="API error";console.error(error);alert(error.message);}
 }
@@ -428,6 +428,12 @@ function renderAdmissionsNotices(items){
     catch(error){alert(error.message);}finally{button.disabled=false;}
   });
   root.querySelectorAll("[data-delete-notice]").forEach(button=>button.onclick=()=>deleteContent(button.closest("[data-admissions-notice]").dataset.admissionsNotice));
+}
+function renderPartnerList(items){
+  const root=$("partners-list");
+  root.innerHTML=items.length?items.map(item=>'<article class="item" data-partner-item="'+esc(item.id)+'"><div class="item-head">'+(item.image?'<img class="thumb" src="'+esc(imageSrc(item.image))+'" alt="Partner institution image">':'<div class="thumb">No image</div>')+'<div class="item-main"><div class="field"><label>Admin label / institution name</label><input data-partner-title maxlength="150" value="'+esc(item.title)+'"></div><div class="field"><label>Website</label><input data-partner-url type="url" value="'+esc(item.url||"")+'" placeholder="https://"></div><div class="field"><label>Replace photograph</label><input data-partner-image type="file" accept="image/jpeg,image/png,image/webp"></div></div></div><div class="actions"><button class="btn" data-save-partner>Save partner</button><button class="btn danger" data-delete-item>Delete</button></div></article>').join(""):'<div class="empty">No partner institution images have been added.</div>';
+  root.querySelectorAll("[data-save-partner]").forEach(button=>button.onclick=async function(){const card=button.closest("[data-partner-item]"),file=card.querySelector("[data-partner-image]").files[0];try{button.disabled=true;const body={title:card.querySelector("[data-partner-title]").value.trim(),url:card.querySelector("[data-partner-url]").value.trim()};if(file)body.media_key=await upload(file);await call("/api/admin/content/"+encodeURIComponent(card.dataset.partnerItem),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});await loadContent();}catch(error){alert(error.message);}finally{button.disabled=false;}});
+  root.querySelectorAll("[data-delete-item]").forEach(button=>button.onclick=()=>deleteContent(button.closest("[data-partner-item]").dataset.partnerItem));
 }
 function renderList(id,items,images){
   $(id).innerHTML=items.length?items.map(item=>'<article class="item" data-content-item="'+esc(item.id)+'"><div class="item-head">'+(images&&item.image?'<img class="thumb" src="'+esc(imageSrc(item.image))+'" alt="">':'')+'<div class="item-main"><h3>'+esc(item.title)+'</h3><p>'+esc(item.body)+(item.url?' · <a href="'+esc(item.url)+'" target="_blank" rel="noopener">Open link</a>':'')+'</p>'+(images?'<div class="field"><label>Replace image</label><input data-replace-item-image type="file" accept="image/jpeg,image/png,image/webp"></div>':'')+'</div></div><div class="actions">'+(images?'<button class="btn" data-save-item-image>Save replacement</button>':'')+'<button class="btn danger" data-delete-item>Delete</button></div></article>').join(""):'<div class="empty">No items published yet.</div>';
