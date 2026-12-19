@@ -204,3 +204,16 @@
 .partner-image-card:hover img,.partner-image-card:focus-within img{transform:scale(1.07);filter:saturate(1.08)}
 @media(max-width:600px){#cms-partners{grid-template-columns:minmax(0,1fr);gap:16px}.partner-image-card{min-height:190px;border-radius:12px}}
 @media(prefers-reduced-motion:reduce){.partner-image-card,.partner-image-card img{transition:none!important}.partner-image-card:hover,.partner-image-card:focus-within{transform:none}}
+
+
+/* Further reduce the homepage feature strip footprint. */
+.features{padding:5px 10px;gap:0}
+.feature{min-height:42px;padding:5px 9px;gap:6px;line-height:1.15}
+.feature i{font-size:16px}
+.feature b{font-size:12px;line-height:1.15}
+@media(max-width:700px){
+  .features{padding:5px 8px}
+  .feature{flex:0 0 132px;min-width:132px;min-height:42px;padding:6px 8px;gap:6px}
+  .feature i{font-size:16px}
+  .feature b{font-size:11px;line-height:1.15}
+}
