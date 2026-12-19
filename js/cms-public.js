@@ -41,7 +41,7 @@ async function init(){
    }else if(!galleryRoot.querySelector(".gallery-photo")){
     galleryRoot.innerHTML='<div class="gallery-empty"><h3>Gallery images are being prepared</h3><p>Please check back shortly.</p></div>';
    }
-  }else if(galleryRoot){
+  }else if(galleryRoot&&!galleryRoot.classList.contains("campus-life-marquee")){
    const gallery=items.filter(x=>x.type==="news"&&x.group_key==="gallery"&&x.image);
    if(gallery.length)galleryRoot.innerHTML=gallery.map(x=>'<div class="tile"><img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"><span>'+esc(x.title)+' <small>'+esc(x.body)+'</small></span></div>').join("");
   }
