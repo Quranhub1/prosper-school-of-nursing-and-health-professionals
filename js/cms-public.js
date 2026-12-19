@@ -76,14 +76,10 @@ async function init(){
    "cocurricular.html":["student-life"]
   };
   const allowedGroups=pageGroups[page]||[];
-  const namedGroups=[...new Set([...items.filter(x=>x.type==="slides"&&(x.group_key||"home")!=="home").map(x=>x.group_key),...(allowedGroups.includes("student-life")?["student-life"]:[])])];
+  const namedGroups=[...new Set(items.filter(x=>x.type==="slides"&&(x.group_key||"home")!=="home").map(x=>x.group_key))];
   namedGroups.forEach(group=>{
    if(!allowedGroups.includes(group))return;
    const groupSlides=items.filter(x=>x.type==="slides"&&x.group_key===group&&x.image);
-   if(group==="student-life")groupSlides.push(
-    {image:"loaded images/WhatsApp Image 2026-12-18 at 21.53.19.jpeg",title:"Student Community Celebration",body:"Students and staff sharing a moment of fellowship and community."},
-    {image:"loaded images/WhatsApp Image 2026-12-18 at 21.53.19 (1).jpeg",title:"Student Community and Fellowship",body:"Students coming together as part of the St. Prosper College community."}
-   );
    if(!groupSlides.length)return;
    const section=document.createElement("section");section.className="section soft cms-carousel";section.dataset.cmsCarousel=group;
    const heading=group.replace(/-/g," ").replace(/\b\w/g,m=>m.toUpperCase());
