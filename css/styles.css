@@ -254,3 +254,12 @@
 #main-content .campus-life-marquee>.gallery-track{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;width:max-content!important;max-width:none!important;animation:prosper-campus-life-left 88s linear infinite!important;}
 #main-content .campus-life-marquee>.gallery-track>.tile{display:block!important;position:relative!important;flex:0 0 clamp(230px,25vw,300px)!important;width:clamp(230px,25vw,300px)!important;min-width:0!important;min-height:220px!important;}
 @media(max-width:700px){#main-content .campus-life-marquee>.gallery-track{animation-duration:72s!important}#main-content .campus-life-marquee>.gallery-track>.tile{flex-basis:78vw!important;width:78vw!important;min-height:190px!important}}
+
+
+/* Desktop: keep the four homepage feature cards below the hero carousel, with a shorter profile. */
+@media(min-width:701px){
+  .features{margin-top:26px;padding:10px 14px;min-height:0;}
+  .feature{min-height:46px;padding:6px 12px;gap:8px;}
+  .feature i{font-size:18px;}
+  .feature b{font-size:13px;line-height:1.2;}
+}
