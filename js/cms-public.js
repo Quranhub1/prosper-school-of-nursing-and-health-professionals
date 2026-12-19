@@ -89,12 +89,13 @@ async function init(){
    section.querySelector(".cms-carousel-next").addEventListener("click",()=>track.scrollBy({left:Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
    const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);
   });
-  const partners=items.filter(x=>x.type==="partners"), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery"&&x.group_key!=="site-images"&&x.group_key!=="admissions-2027"&&x.group_key!=="school-location");
-  if(partners.length||news.length){
+  const partners=items.filter(x=>x.type==="partners"&&x.published!==0&&x.image), news=items.filter(x=>x.type==="news"&&x.group_key!=="gallery"&&x.group_key!=="site-images"&&x.group_key!=="admissions-2027"&&x.group_key!=="school-location");
+  const partnerRoot=document.getElementById("home-partner-images");
+  if(partnerRoot)partnerRoot.innerHTML=partners.map(x=>'<article class="partner-image-card">'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Visit partner institution website">':'')+'<img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="Partner institution">'+(x.url?'</a>':'')+'</article>').join("");
+  if(news.length){
    const section=document.createElement("section");section.className="section soft";section.id="live-school-updates";
-   section.innerHTML='<div class="container">'+(partners.length?'<div class="heading"><span class="eyebrow">Our network</span><h2>Partner Institutions</h2><p>Institutions and organisations connected with St. Prosper College of Health Sciences.</p></div><div class="cards" id="cms-partners"></div>':'')+(news.length?'<div class="heading" style="margin-top:48px"><span class="eyebrow">Stay informed</span><h2>Latest News & Updates</h2></div><div class="cards" id="cms-news"></div>':'')+'</div>';
+   section.innerHTML='<div class="container"><div class="heading"><span class="eyebrow">Stay informed</span><h2>Latest News & Updates</h2></div><div class="cards" id="cms-news"></div></div>';
    const footer=document.querySelector(".footer");if(footer)footer.parentNode.insertBefore(section,footer);else document.getElementById("app")?.appendChild(section);
-   const p=section.querySelector("#cms-partners");if(p)p.innerHTML=partners.filter(x=>x.image).map(x=>'<article class="partner-image-card">'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Visit partner institution website">':'')+'<img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="Partner institution">'+(x.url?'</a>':'')+'</article>').join("");
    const n=section.querySelector("#cms-news");if(n)n.innerHTML=news.map(x=>'<article class="card"><div class="card-body"><span class="eyebrow">'+esc((x.body||"").split(" — ")[0])+'</span><h3>'+esc(x.title)+'</h3><p>'+esc((x.body||"").split(" — ").slice(1).join(" — "))+'</p>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Read more ↗</a>':'')+'</div></article>').join("");
   }
  }catch(e){console.warn("St. Prosper College of Health Sciences live content unavailable; static content remains visible.",e)}
