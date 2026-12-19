@@ -318,8 +318,8 @@ async function loadContent(){
     ["home","admissions","campus","student-life","facilities"].forEach(group=>renderCarousel(group,rows.filter(item=>item.type==="slides"&&(item.group_key||"home")===group)));
     renderList("gallery-list",rows.filter(item=>item.type==="news"&&item.group_key==="gallery"),true);
     renderSiteImages(rows.filter(item=>item.type==="news"&&item.group_key==="site-images"));
-    renderPartnerList(rows.filter(item=>item.type==="partners"),"partners-list");
-    renderPartnerList(rows.filter(item=>item.type==="home-partners"),"homepage-partners-list");
+    renderPartnerList(rows.filter(item=>item.type==="partners"&&item.group_key!=="homepage-partners"),"partners-list");
+    renderPartnerList(rows.filter(item=>item.type==="partners"&&item.group_key==="homepage-partners"),"homepage-partners-list");
     renderAdmissionsNotices(rows.filter(item=>item.type==="news"&&item.group_key==="admissions-2027"));renderSchoolLocation(rows.filter(item=>item.type==="news"&&item.group_key==="school-location"));renderList("news-list",rows.filter(item=>item.type==="news"&&item.group_key!=="gallery"&&item.group_key!=="site-images"&&item.group_key!=="admissions-2027"&&item.group_key!=="school-location"),false);
   }catch(error){$("connection").textContent="API error";console.error(error);alert(error.message);}
 }
@@ -451,7 +451,7 @@ function renderList(id,items,images){
 }
 $("gallery-form").onsubmit=async function(event){event.preventDefault();try{const key=await upload($("gallery-image").files[0]);await addContent("news",$("gallery-title").value,$("gallery-category").value,"",key,"gallery");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
 $("partner-form").onsubmit=async function(event){event.preventDefault();try{const file=$("partner-image").files[0];if(!file)throw new Error("Choose an institution photograph or logo.");const key=await upload(file);await addContent("partners",$("partner-name").value.trim(),"",$("partner-url").value,key,"home");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
-$("homepage-partner-form").onsubmit=async function(event){event.preventDefault();try{const file=$("homepage-partner-image").files[0];if(!file)throw new Error("Choose an institution photograph or logo.");const key=await upload(file);await addContent("home-partners",$("homepage-partner-name").value.trim(),"",$("homepage-partner-url").value,key,"homepage-partners");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
+$("homepage-partner-form").onsubmit=async function(event){event.preventDefault();try{const file=$("homepage-partner-image").files[0];if(!file)throw new Error("Choose an institution photograph or logo.");const key=await upload(file);await addContent("partners",$("homepage-partner-name").value.trim(),"",$("homepage-partner-url").value,key,"homepage-partners");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
 $("admissions-notice-date").value=new Date().toISOString().slice(0,10);
 $("admissions-notice-form").onsubmit=async function(event){event.preventDefault();try{await addContent("news",$("admissions-notice-title").value,$("admissions-notice-date").value+" — "+$("admissions-notice-copy").value,$("admissions-notice-url").value,"","admissions-2027");await loadContent();alert("The 2027 admissions notice has been published.");}catch(error){alert(error.message);}};
 $("news-form").onsubmit=async function(event){event.preventDefault();try{await addContent("news",$("news-title").value,$("news-date").value+" — "+$("news-copy").value,$("news-url").value,"","home");event.target.reset();await loadContent();}catch(error){alert(error.message);}};
