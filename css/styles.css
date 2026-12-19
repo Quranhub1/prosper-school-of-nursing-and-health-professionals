@@ -175,3 +175,10 @@
 .contact-method>i{transition:transform .22s ease,filter .22s ease}
 .contact-method:hover>i,.contact-method:focus-visible>i{transform:scale(1.1);filter:drop-shadow(0 0 5px #c9a22755)}
 @media(prefers-reduced-motion:reduce){.tile img,.gallery-card-image img,.footgrid>div,.footer .footgrid a,.contact-method,.contact-method>i{transition:none!important}.footgrid>div:hover,.footgrid>div:focus-within,.contact-method:hover,.contact-method:focus-visible{transform:none}}
+
+/* Compact homepage feature cards: horizontal content on desktop and mobile. */
+.features{padding:10px 14px;gap:0;align-items:stretch}
+.feature{display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 12px;line-height:1.25}
+.feature i{flex:0 0 auto;margin:0;font-size:20px}
+.feature b{font-size:14px;font-weight:800}
+@media(max-width:700px){.features{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;margin-top:-18px}.feature{min-width:0;min-height:48px;padding:8px;gap:7px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.feature:nth-child(2),.feature:nth-child(4){border-right:0}.feature:nth-child(3),.feature:nth-child(4){border-bottom:0}.feature i{font-size:18px}.feature b{font-size:12px;overflow-wrap:anywhere}}
