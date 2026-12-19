@@ -219,11 +219,12 @@
 }
 
 
-/* Compact homepage partner logos: one horizontal strip, independent of CMS partner cards. */
-#home-partner-images{display:flex;flex-flow:row nowrap;align-items:center;justify-content:flex-start;gap:14px;width:100%;overflow-x:auto;padding:8px 2px 12px;scrollbar-width:thin}
-#home-partner-images .homepage-partner-logo{flex:0 0 112px;width:112px;height:68px;min-height:0;aspect-ratio:auto;display:flex;align-items:center;justify-content:center;padding:7px;overflow:hidden;background:#fff;border:1px solid #e8e4e5;border-radius:9px;box-shadow:0 2px 8px #24151a10;transition:transform .2s ease,box-shadow .2s ease}
-#home-partner-images .homepage-partner-logo a{position:static;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0}
-#home-partner-images .homepage-partner-logo img{display:block;width:100%;height:100%;max-height:54px;object-fit:contain;transition:transform .2s ease}
-#home-partner-images .homepage-partner-logo:hover{transform:translateY(-2px);box-shadow:0 5px 14px #24151a18}
-#home-partner-images .homepage-partner-logo:hover img{transform:scale(1.04)}
-@media(max-width:600px){#home-partner-images{gap:9px}#home-partner-images .homepage-partner-logo{flex-basis:88px;width:88px;height:58px;padding:5px}#home-partner-images .homepage-partner-logo img{max-height:46px}}
+/* Homepage partner images use the same card dimensions and visual treatment as Partner Institutions, arranged in a horizontal row. */
+#home-partner-images{display:flex;flex-flow:row nowrap;align-items:stretch;gap:20px;width:100%;overflow-x:auto;padding:8px 2px 16px;scrollbar-width:thin}
+#home-partner-images .homepage-partner-logo{position:relative;flex:0 0 calc((100% - 40px)/3);min-width:280px;aspect-ratio:16/9;min-height:220px;padding:0;display:block;overflow:hidden;background:transparent;border:0;border-radius:14px;box-shadow:0 8px 24px #24151a18;transition:transform .28s ease,box-shadow .28s ease}
+#home-partner-images .homepage-partner-logo a{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;overflow:hidden;border-radius:inherit}
+#home-partner-images .homepage-partner-logo img{display:block;width:100%;height:100%;max-height:none;object-fit:cover;transition:transform .45s cubic-bezier(.2,.7,.2,1),filter .35s ease}
+#home-partner-images .homepage-partner-logo:hover,#home-partner-images .homepage-partner-logo:focus-within{transform:translateY(-6px);box-shadow:0 16px 34px #24151a30}
+#home-partner-images .homepage-partner-logo:hover img,#home-partner-images .homepage-partner-logo:focus-within img{transform:scale(1.07);filter:saturate(1.08)}
+@media(max-width:600px){#home-partner-images{gap:16px}.homepage-partner-logo{flex-basis:calc(100vw - 48px);min-width:calc(100vw - 48px);min-height:190px;border-radius:12px}}
+@media(prefers-reduced-motion:reduce){#home-partner-images .homepage-partner-logo,#home-partner-images .homepage-partner-logo img{transition:none!important}#home-partner-images .homepage-partner-logo:hover,#home-partner-images .homepage-partner-logo:focus-within{transform:none}}
